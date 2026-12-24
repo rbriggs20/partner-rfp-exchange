@@ -580,7 +580,7 @@ td .unit,.rbud .unit,.pprice .unit,.tile .unit{display:block;margin:2px 0 0}
 </div>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 <script>
 /* ---------- sample data ---------- */
 var S={role:'client',companyId:'c1',tab:'dash',rfpId:null,thread:null,bell:false,land:'home',requireApproval:false,
@@ -1388,10 +1388,10 @@ async function sync(){
       for(var j=0;j<keys.length&&!failed;j++){var k=keys[j],row=C.row(cur[k]),js=JSON.stringify(row);
         if(old[k]===js)continue;
         var r;
-        if(old[k]===undefined)r=await SB.from(C.t).insert(row).select();
+        if(old[k]===undefined){r=await SB.from(C.t).insert(row);if(r.error){failed=C.n+': '+r.error.message;break}}
         else if(C.ins)continue;
-        else r=await SB.from(C.t).update(row).eq('id',k).select();
-        if(r.error||!(r.data&&r.data.length)){failed=C.n+': '+(r.error?r.error.message:'not allowed');break}
+        else{r=await SB.from(C.t).update(row).eq('id',k).select();
+          if(r.error||!(r.data&&r.data.length)){failed=C.n+': '+(r.error?r.error.message:'not allowed');break}}
         old[k]=js}
       Object.keys(old).forEach(function(k){if(cur[k]===undefined)dels.push([C,k])});
       SNAP[C.n]=old}
