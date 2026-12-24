@@ -1213,7 +1213,7 @@ document.addEventListener('submit',function(e){
   if(f.id==='rfpForm'){
     var vis=f.querySelector('[name=vis]:checked').value,inv=Array.prototype.map.call(f.querySelectorAll('[name=inv]:checked'),function(x){return x.value});
     if(vis==='targeted'&&!inv.length){toast('Pick at least one provider');return}
-    var r={id:'r'+(nid()),companyId:S.companyId,by:actor().name,title:$('#f-title').value,category:$('#f-cat').value,desc:$('#f-desc').value||'No description.',bt:$('#f-bt').value,min:+$('#f-min').value,max:+$('#f-max').value,deadline:$('#f-dead').value,vis:vis,invited:vis==='targeted'?inv:[],files:fnames($('#f-file')),status:'Pending review',created:'2026-12-24',awarded:null};
+    var r={id:'r'+(nid()),companyId:S.companyId,by:actor().name,title:$('#f-title').value,category:$('#f-cat').value,desc:$('#f-desc').value||'No description.',bt:$('#f-bt').value,min:+$('#f-min').value,max:+$('#f-max').value,deadline:$('#f-dead').value,vis:vis,invited:vis==='targeted'?inv:[],files:fnames($('#f-file')),status:'Pending review',created:new Date().toISOString().slice(0,10),awarded:null};
     S.rfps.unshift(r);log('Created RFP','RFP',r.id,r.title,[],vis==='open'?'Open to all providers':'Sent to '+inv.length+' provider'+(inv.length===1?'':'s'));
     if(needsReview(r.companyId)){notify('admin',co(r.companyId).name+' submitted "'+r.title+'" for review.');toast('Submitted. Waiting for admin review.')}else{publish(r);toast('RFP is live')}
     S.tab='rfps';render()}

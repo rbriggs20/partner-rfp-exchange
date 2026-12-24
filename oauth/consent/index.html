@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authorize access · Partner RFP Exchange</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;background:#f6f4fb;color:#1c1530;margin:0;display:grid;place-items:center;min-height:100vh}
+.card{background:#fff;border:1px solid #e4def2;border-radius:14px;padding:28px;max-width:440px;width:calc(100% - 32px);box-shadow:0 6px 24px rgba(129,35,255,.08)}
+h1{font-size:20px;margin:0 0 6px}.muted{color:#6b6483;font-size:13px}label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfc6e6;border-radius:8px;font:inherit}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:8px;border:1px solid #cfc6e6;background:#fff;cursor:pointer}
+button.pri{background:#8123FF;border-color:#8123FF;color:#fff}.row{display:flex;gap:10px;margin-top:18px}.err{color:#b42318;font-size:13px;margin-top:10px}
+ul{margin:10px 0;padding-left:20px}</style></head><body>
+<div class="card" id="c"><div class="muted">Loading...</div></div>
+<script src="../../supabase.js"></script>
+<script>
+var sb=supabase.createClient('https://uvgdpmzpjaalzevgpzpi.supabase.co','sb_publishable_vOQq9Epy6-99C1QIJA2ddQ_PE_7d1NG',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+var C=document.getElementById('c'),id=new URLSearchParams(location.search).get('authorization_id');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fail(m){C.innerHTML='<h1>Something went wrong</h1><div class="err">'+esc(m)+'</div>'}
+async function go(){
+  if(!id)return fail('This page needs an authorization request. Start the connection from Claude.');
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s)return login();
+  var r=await sb.auth.oauth.getAuthorizationDetails(id);
+  if(r.error)return fail(r.error.message);
+  var d=r.data;
+  if(d&&d.redirect_url){location.href=d.redirect_url;return}
+  var scopes=(d.scope||'').split(' ').filter(Boolean);
+  C.innerHTML='<h1>Connect '+esc((d.client&&d.client.name)||'an app')+'?</h1><div class="muted">Signed in as '+esc((d.user&&d.user.email)||s.user.email)+'</div>'+
+   '<p>This app will be able to act as you in Partner RFP Exchange: create RFPs, and read your RFPs, providers and proposals. It can only do what your own account can do. You can revoke access later.</p>'+
+   (scopes.length?'<div class="muted">Requested: '+scopes.map(esc).join(', ')+'</div>':'')+
+   '<div class="row"><button class="pri" id="ok">Allow</button><button id="no">Deny</button></div><div class="err" id="e"></div>';
+  document.getElementById('ok').onclick=function(){dec(true)};document.getElementById('no').onclick=function(){dec(false)}}
+async function dec(ok){var r=ok?await sb.auth.oauth.approveAuthorization(id):await sb.auth.oauth.denyAuthorization(id);
+  if(r.error){document.getElementById('e').textContent=r.error.message;return}
+  location.href=r.data.redirect_url}
+function login(){
+  C.innerHTML='<h1>Log in to continue</h1><div class="muted">Use your Partner RFP Exchange account.</div><form id="f"><label>Email</label><input type="email" id="em" required><label>Password</label><input type="password" id="pw" required><div class="err" id="e"></div><div class="row"><button class="pri" type="submit">Log in</button></div></form>';
+  document.getElementById('f').onsubmit=async function(ev){ev.preventDefault();
+    var r=await sb.auth.signInWithPassword({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value});
+    if(r.error){document.getElementById('e').textContent='Email or password is incorrect.';return}go()}}
+go().catch(function(e){fail(e.message||e)});
+</script></body></html>
