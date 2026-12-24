@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner RFP Exchange</title>
+<meta name="claude:search" content="Clickable prototype of a two-sided RFP marketplace. Companies post requests for proposals, either open to all service providers or sent to chosen ones, and providers reply with proposals and chat. An admin area approves companies and RFPs. Looks like a clean procurement dashboard with sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zalando+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: slim top bar, left nav, content column. Rillet purple #8123FF on deep violet-black ink. */
+:root{--bg:#f7f5fb;--surface:#fff;--ink:#1d1033;--muted:#6a6280;--line:#e7e2f1;--accent:#8123ff;--accent-ink:#fff;--accent-hover:#6a12d9;--accent-soft:#f2e9ff;--warn:#9a5b00;--warn-soft:#fdf0d8;--bad:#b3362b;--bad-soft:#fbe5e2;--good:#1d7a45;--good-soft:#dff3e6;--sans:'Zalando Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Zalando Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#120c1d;--surface:#1b1429;--ink:#efeaf8;--muted:#a79fbd;--line:#2f2543;--accent:#a468ff;--accent-ink:#14052a;--accent-hover:#b98aff;--accent-soft:#2b1949;--warn:#e8b25a;--warn-soft:#352a14;--bad:#ef8a7f;--bad-soft:#3a1f1c;--good:#6fd193;--good-soft:#16301f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#120c1d;--surface:#1b1429;--ink:#efeaf8;--muted:#a79fbd;--line:#2f2543;--accent:#a468ff;--accent-ink:#14052a;--accent-hover:#b98aff;--accent-soft:#2b1949;--warn:#e8b25a;--warn-soft:#352a14;--bad:#ef8a7f;--bad-soft:#3a1f1c;--good:#6fd193;--good-soft:#16301f}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+h1,h2,h3{text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+button.tile.link{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+button.tile.link:hover{border-color:var(--accent);background:#17141f;transform:translateY(-1px)}
+button.tile.link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg,#who,#signup,.sidebar .help .proto{display:none!important}.err{color:#b42318;font-size:13px}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font:600 20px var(--disp);letter-spacing:.01em}
+.brand small{font:400 11px var(--mono);color:var(--muted);margin-left:8px;border:1px solid var(--line);padding:1px 6px;border-radius:99px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 14px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.spacer{flex:1}
+.top select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;max-width:210px}
+.bell{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer}
+.bell b{background:var(--bad);color:#fff;border-radius:99px;font:500 11px var(--mono);padding:1px 6px;margin-left:6px}
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+nav.side{display:flex;flex-direction:column;gap:2px;align-self:start;position:sticky;top:70px}
+nav.side button{text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--muted)}
+nav.side button:hover{background:var(--accent-soft)}
+nav.side button[aria-current=true]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.side .cnt{float:right;font:500 11px var(--mono);background:var(--warn-soft);color:var(--warn);border-radius:99px;padding:1px 7px}
+@media (max-width:760px){.shell{grid-template-columns:1fr}nav.side{flex-direction:row;overflow-x:auto;position:static}nav.side button{white-space:nowrap}}
+.pagehead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.pagehead h1{font:600 28px var(--disp)}
+.pagehead p{margin:2px 0 0;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.bad{color:var(--bad)}
+.btn.sm{padding:3px 10px;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.row.sb{justify-content:space-between}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 12px var(--mono);padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.good{background:var(--good-soft);color:var(--good)}.pill.gray{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile .n{font:600 28px var(--disp)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;padding:14px 4px;border-top:1px solid var(--line);cursor:pointer}
+.item:first-child{border-top:0}
+.item:hover{background:var(--accent-soft)}
+.item.static{cursor:default}.item.static:hover{background:none}
+.item h3{font-size:16px;font-weight:600}
+.pipe{display:flex;gap:4px;margin:8px 0 4px}
+.pipe span{flex:1;font:500 11px var(--mono);text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.pipe span.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pipe span.done{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)}
+label{display:block;font-weight:500;margin-bottom:4px}
+.f input[type=text],.f input[type=number],.f input[type=date],.f input[type=email],.f select,.f textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px}
+.f textarea{min-height:100px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+.choice{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;flex:1;min-width:220px}
+.choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice input{margin-top:4px}
+.provpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px}
+.provpick label{display:flex;gap:8px;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0;cursor:pointer}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding:8px;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.msg{max-width:80%;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.msg small{display:block;opacity:.7;font-size:11px}
+.chatbar{display:flex;gap:8px;margin-top:8px}
+.chatbar input{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px}
+.file{display:inline-flex;gap:6px;align-items:center;font:12px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--bg)}
+.drawer{position:fixed;right:16px;top:60px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);z-index:9;padding:8px}
+.drawer .n{padding:10px;border-bottom:1px solid var(--line);font-size:14px}
+.drawer .n:last-child{border:0}
+.drawer .n.u{background:var(--accent-soft);border-radius:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font:500 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:0}
+.tablewrap{overflow-x:auto}
+.back{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;margin-bottom:8px}
+
+/* polish */
+body{font-size:14.5px}
+.top{padding:10px 24px;gap:12px 18px}
+.brand{font:700 17px var(--sans);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--accent)}
+.brand small{font:400 11px var(--sans);border:0;padding:0;margin:0;color:var(--muted)}
+.seg{border:0;background:var(--bg);padding:3px;border-radius:10px;gap:2px}
+.seg button{border-radius:8px;padding:5px 14px;font-weight:500}
+.shell{max-width:1120px;grid-template-columns:190px minmax(0,1fr);gap:36px;padding:28px 20px 72px}
+nav.side button{padding:8px 12px;border-radius:8px;font-weight:500;border-left:0}
+nav.side button:hover{background:var(--accent-soft);color:var(--ink)}
+nav.side button[aria-current=true]{background:var(--accent-soft);color:var(--accent)}
+.pagehead{margin-bottom:20px}
+.pagehead h1{font:700 26px var(--sans);letter-spacing:-.02em}
+.pagehead p{font-size:14px}
+h2{letter-spacing:-.01em}
+.card{border-radius:14px;padding:20px;border-color:var(--line);box-shadow:0 1px 2px rgba(29,16,51,.04)}
+.btn{border-radius:10px;font-weight:500;padding:8px 16px;transition:background .15s,border-color .15s}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.sm{padding:4px 12px}
+.item{padding:16px 8px;margin:0 -8px;border-radius:10px;border-top:0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item h3{font-size:15px;margin-bottom:2px}
+.pill{font:500 11.5px var(--sans);padding:3px 10px}
+.pipe{gap:0;margin:14px 0 4px}
+.pipe span{background:none;border:0;border-bottom:3px solid var(--line);border-radius:0;font:500 12px var(--sans);padding:0 0 8px;text-align:left}
+.pipe span.done{background:none;border-bottom-color:var(--accent);color:var(--muted)}
+.pipe span.on{background:none;color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+th{font:500 11px var(--sans);letter-spacing:.06em}
+td,th{padding:12px 10px}
+tbody tr:hover{background:var(--accent-soft)}
+.tile{padding:18px}.tile .n{font:700 30px var(--sans);letter-spacing:-.02em}
+.tile .muted{font:500 11px var(--sans)!important;letter-spacing:.06em}
+.choice{border-radius:12px}
+.f input[type=text],.f input[type=number],.f input[type=date],.f input[type=email],.f select,.f textarea,.chatbar input,.top select{border-radius:10px;padding:9px 12px}
+.f input:focus,.f select:focus,.f textarea:focus,.chatbar input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.msg{border-radius:14px}
+.chat{background:var(--bg);border-radius:14px}
+.file{font:12px var(--sans);border-radius:99px;padding:2px 10px}
+.mono{font-family:var(--sans);font-variant-numeric:tabular-nums;font-weight:500}
+.banner{border-radius:10px}
+.drawer{border-radius:14px}
+
+.picker{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)}
+.picker>input{margin-bottom:8px}
+.picklist{max-height:240px;overflow:auto;display:flex;flex-direction:column}
+.picklist label{display:flex;gap:10px;font-weight:400;border-radius:8px;padding:8px 10px;margin:0;cursor:pointer}
+.picklist label:hover{background:var(--accent-soft)}
+.picklist label:has(input:checked){background:var(--accent-soft)}
+.picklist label[hidden]{display:none}
+
+.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 14px var(--sans);border:1.5px dashed var(--accent);flex:none}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.facts.one{grid-template-columns:1fr 1fr}
+.k{font:500 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;padding:4px 0;cursor:pointer}
+tr[data-act]:hover{background:var(--accent-soft)}
+/* app shell modeled on OpenBid: dark sidebar, welcome header, stat tiles, activity table, provider cards */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.col{min-width:0}
+.sidebar{background:#1d1033;color:#cfc6e4;padding:20px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;gap:8px}
+.sidebar .brand{color:#fff;padding:4px 8px 18px}
+.sidebar nav.side{position:static;flex:1;gap:2px;align-self:stretch}
+.sidebar nav.side button{color:#cfc6e4;padding:10px 12px}
+.sidebar nav.side button:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar nav.side button[aria-current=true]{background:#8123ff;color:#fff}
+.sidebar .cnt{background:#fff!important;color:#8123ff!important}
+.sidebar .help{border-top:1px solid rgba(255,255,255,.12);padding:14px 8px 0;font-size:13px}
+.sidebar .help a{color:#fff;text-decoration:none;font-weight:500}
+.sidebar .help .proto{margin-top:12px;font-size:11px;opacity:.6}
+.top{top:0}
+.content{max-width:1120px;padding:28px 32px 72px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+.pcard[hidden]{display:none}
+.logo{display:inline-flex;width:34px;height:34px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font:700 15px var(--sans);align-items:center;justify-content:center}
+@media (max-width:860px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.sidebar nav.side{flex-direction:row;overflow-x:auto;flex:none}.sidebar .help{display:none}.content{padding:20px 16px 60px}}
+
+/* dashboard in the OpenBid pattern: header + 2x2 tiles + activity table on the left, providers rail on the right */
+.sidebar nav.side button{display:flex;align-items:center;gap:12px}
+.ic{width:18px;height:18px;flex:none}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:1000px){.dgrid{grid-template-columns:1fr}}
+.tiles.two{grid-template-columns:1fr 1fr}
+.tile{position:relative;padding:20px}
+.tile .k{padding-right:30px}
+.pvbox{position:absolute;right:18px;top:16px;font-size:18px;line-height:1;color:var(--muted);transition:transform .15s,color .15s}
+.tile.link:hover .pvbox{color:var(--accent);transform:translateX(3px)}
+.ico{display:inline-flex;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center;color:var(--muted);flex:none}
+.ico .ic{width:16px;height:16px}
+td.chev{color:var(--muted);font-size:20px;text-align:right;width:24px}
+.rail{padding:20px}
+.prow{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:0}
+.logo.round{border-radius:50%;width:42px;height:42px;flex:none}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.railfoot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;text-align:center}
+.bar{display:grid;grid-template-columns:minmax(120px,240px) 1fr 32px;gap:12px;align-items:center}
+.track{height:10px;background:var(--accent-soft);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--accent);border-radius:99px}
+/* OpenBid look: dark app, sidebar always on the left, tinted active item, bordered cards */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{color-scheme:dark;--bg:#0a0810;--surface:#110e19;--ink:#f1edf8;--muted:#9a93ad;--line:#241e33;--accent:#8123ff;--accent-ink:#fff;--accent-hover:#9540ff;--accent-soft:rgba(129,35,255,.16);--accent-text:#b88cff;--warn:#e8b25a;--warn-soft:rgba(232,178,90,.14);--bad:#ef8a7f;--bad-soft:rgba(239,138,127,.14);--good:#7fe0a3;--good-soft:rgba(127,224,163,.13)}
+body{background:var(--bg)}
+.card,.pcard,.picker,.drawer,.chat,.msg{box-shadow:none}
+.card{background:var(--surface);border-radius:16px}
+.top{background:var(--bg);border-bottom:1px solid var(--line)}
+.top select,.bell,.seg{background:var(--surface);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.sidebar{background:var(--bg);color:var(--muted);border-right:1px solid var(--line)}
+.sidebar .brand{color:var(--ink);font-size:18px;font-weight:700}
+.sidebar nav.side button{color:var(--muted);border-radius:12px}
+.sidebar nav.side button:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+.sidebar nav.side button[aria-current=true]{background:var(--accent-soft);color:var(--accent-text)}
+.sidebar .help{border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted)}
+.sidebar .help a{color:var(--accent-text)}
+.sidebar .cnt{background:var(--accent)!important;color:#fff!important}
+.pill{background:var(--accent-soft);color:var(--accent-text)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.good{background:var(--good-soft);color:var(--good)}.pill.gray{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.back,.btn.sm[style*="color:var(--accent)"]{color:var(--accent-text)!important}
+.btn{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.bad{color:var(--bad)}
+.logo{background:var(--accent-soft);color:var(--accent-text)}
+.avatar{color:var(--accent-text);border-color:var(--accent)}
+.pipe span.on{color:var(--accent-text)}
+.fill{background:var(--accent)}
+.banner{background:var(--warn-soft);color:var(--warn)}
+tbody tr:hover,.item:hover,.picklist label:hover{background:rgba(255,255,255,.04)}
+.choice:has(input:checked),.picklist label:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+.msg.me{background:var(--accent);color:#fff;border-color:var(--accent)}
+.toast{background:var(--ink);color:var(--bg)}
+input,select,textarea{color-scheme:dark}
+.app{grid-template-columns:236px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh}
+@media (max-width:860px){
+  .app{grid-template-columns:64px minmax(0,1fr)}
+  .sidebar{position:sticky;top:0;height:100vh;padding:16px 8px;align-items:center}
+  .sidebar nav.side{flex-direction:column;overflow:visible;align-self:stretch}
+  .sidebar nav.side button{justify-content:center;padding:10px}
+  .sidebar nav.side button span,.sidebar .help{display:none}
+  .sidebar .brand{font-size:0;padding:4px 0 14px}
+  .sidebar .brand::before{width:18px;height:18px}
+  .content{padding:20px 16px 60px}
+}
+/* fixed app frame: only the content area scrolls, so the layout never jumps between pages */
+html,body{height:100%;overflow:hidden}
+.app{height:100%;min-height:0}
+.col{display:flex;flex-direction:column;height:100%;min-height:0}
+.top{position:static;flex:none}
+.content{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;width:100%;max-width:none;padding:28px 32px 72px}
+.content>*{max-width:1120px;margin-left:auto;margin-right:auto}
+.sidebar,.sidebar:is(*){position:static;height:100%;overflow-y:auto}
+.pagehead{min-height:60px}
+@media (max-width:860px){.sidebar{position:static;height:100%}.content{padding:20px 16px 60px}}
+/* equal-height provider cards: fixed blurb and tag rows, button pinned to the bottom */
+.pgrid{align-items:stretch}
+.pcard{height:100%}
+.pcard>.muted:not(.row){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.pcard .tags{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:64px}
+.pcard>.btn{margin-top:auto}
+
+/* consistency pass */
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles.two,.tiles.three,.tiles{margin-bottom:16px}
+.tile .n{line-height:1.2;margin:4px 0}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.sidebar .brand{font-size:16px;white-space:nowrap}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+input[type=file]{color:var(--muted)}
+input[type=file]::file-selector-button{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin-right:10px;cursor:pointer}
+@media (max-width:1360px){.dgrid{grid-template-columns:1fr}}
+@media (max-width:860px){.sidebar .brand{font-size:0}.tiles.three{grid-template-columns:1fr 1fr}}
+.pcard .row.sb{flex-wrap:nowrap;font-size:13px}
+
+.aud{border-bottom:1px solid var(--line)}
+.aud:last-of-type{border-bottom:0}
+.aud[hidden]{display:none}
+.aud summary{display:grid;grid-template-columns:120px minmax(120px,1fr) minmax(130px,auto) minmax(160px,1.4fr);gap:14px;align-items:center;padding:12px 8px;cursor:pointer;list-style:none}
+.aud summary::-webkit-details-marker{display:none}
+.aud summary:hover{background:rgba(255,255,255,.04)}
+.aud .diffs{padding:4px 8px 14px 134px;display:flex;flex-direction:column;gap:6px}
+.drow{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+.drow .k{margin:0;min-width:110px}
+.from{color:var(--bad);text-decoration:line-through;opacity:.85}
+@media (max-width:900px){.aud summary{grid-template-columns:1fr 1fr}.aud .diffs{padding-left:8px}}
+
+.overlay{position:fixed;inset:0;background:rgba(5,3,10,.7);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal{max-width:440px;width:100%}
+.lnk{color:var(--accent-text);text-decoration:none;font-weight:500}
+.lnk:hover{text-decoration:underline}
+
+/* one size for every control */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;line-height:1;white-space:nowrap}
+.btn.sm{height:32px;padding:0 14px;min-width:84px;font-size:13px}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;white-space:nowrap}
+td .row{flex-wrap:nowrap;gap:8px}
+td:last-child .btn.sm{min-width:88px}
+.f input[type=text],.f input[type=number],.f input[type=date],.f input[type=email],.f select,.chatbar input,.top select{height:40px;padding:0 12px}
+.f textarea{padding:10px 12px}
+.bell,.seg button{height:34px}
+.bell{padding:0 14px}
+.tile{min-height:112px}
+.pcard{min-height:200px}
+
+.ptable{table-layout:fixed;width:100%}
+.ptable td{vertical-align:middle}
+.ptable td:first-child .muted{max-width:520px;margin:4px 0 8px}
+.ptable .acts{display:grid;grid-template-columns:repeat(3,92px);gap:8px;justify-content:end}
+.ptable .acts .btn{width:92px;min-width:0;padding:0}
+
+.plist{padding:4px 20px;container-type:inline-size}
+.phead,.prop{display:grid;grid-template-columns:minmax(200px,1fr) 96px 72px 120px 292px;column-gap:20px;align-items:center}
+.phead{padding:14px 0 10px;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);border-bottom:1px solid var(--line)}
+.prop{padding:18px 0;border-top:1px solid var(--line)}
+.phead+.prop{border-top:0}
+.pinfo{min-width:0}
+.psum{margin:4px 0 8px;max-width:520px}
+.pprice{font-size:15px;font-weight:700}
+.pweeks{font-size:14px;color:var(--muted,#8c86a0)}
+.pstat{display:flex}
+.plist .acts{display:grid;grid-template-columns:repeat(3,92px);gap:8px;justify-content:end}
+.plist .acts .btn{width:92px;min-width:0;padding:0}
+@container (max-width:900px){
+ .phead{display:none}
+ .prop{grid-template-columns:auto auto 1fr;grid-template-areas:"info info info" "price weeks stat" "acts acts acts";row-gap:12px;column-gap:16px}
+ .pinfo{grid-area:info}.pprice{grid-area:price}.pweeks{grid-area:weeks}.pstat{grid-area:stat}
+ .plist .acts{grid-area:acts;justify-content:start}
+}
+
+.content{max-width:none;padding-left:max(32px,calc((100% - 1120px)/2));padding-right:max(32px,calc((100% - 1120px)/2))}
+.content>*{max-width:none;margin-left:0!important;margin-right:0!important}
+
+button.lnk.nm{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--text,#fff);cursor:pointer;text-align:left;text-decoration:none}
+button.lnk.nm:hover{color:var(--accent-text);text-decoration:underline}
+p button.lnk.nm{font-weight:500;color:var(--accent-text)}
+td button.lnk.nm{display:block}
+.pcard .cardacts{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pcard .cardacts .btn{margin-top:0;width:100%;min-width:0;padding:0}
+.cohead{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px;padding:22px}
+.cohead .cotitle{flex:1 1 260px;min-width:0}
+.cohead h1{font-size:24px;margin:0}
+.logo.big{width:64px;height:64px;border-radius:16px;font-size:28px}
+.coGrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;margin-top:16px}
+.coGrid .stack{display:flex;flex-direction:column;gap:16px}
+.coGrid aside .facts.one{grid-template-columns:1fr}
+.prose{line-height:1.6;white-space:pre-wrap}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px}
+.teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--accent);border-radius:99px}
+#profileForm textarea{width:100%;resize:vertical;font:inherit}
+@media(max-width:900px){.coGrid{grid-template-columns:1fr}}
+
+.pgrid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.pcard .cardacts .btn{white-space:nowrap}
+
+.logo{overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.logoedit{display:flex;align-items:center;gap:16px}
+.filebtn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0}
+
+.prow{align-items:flex-start}
+.prow .pmain{flex:1 1 auto;min-width:0}
+.prow .pmain .lnk{display:block;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip}
+.prow .pmeta2{align-items:center}
+.prow .pmatch{flex:none;margin-left:auto;min-width:92px;justify-content:center;text-align:center}
+@media (min-width:1361px){.dgrid{grid-template-columns:minmax(0,1fr) 380px}}
+
+.stars{color:#f5b942;letter-spacing:2px;font-size:15px}
+.review{padding:14px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.review:first-of-type{border-top:0;padding-top:4px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid3{grid-template-columns:1fr 1fr}}
+.pmatch[role=button]{cursor:pointer}
+.pmatch[role=button]:hover{filter:brightness(1.25)}
+.modal.why{max-width:520px;width:calc(100% - 32px);max-height:calc(100% - 48px);overflow:auto}
+.why .mscore{font:700 28px var(--sans);color:var(--accent-text)}
+.why .wrow{display:flex;flex-direction:column;gap:6px}
+.why .meter{height:6px}
+.lbl{display:none}
+@container (max-width:900px){
+ .prop{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"info info info" "price weeks stat" "acts acts acts";row-gap:16px;column-gap:16px;align-items:start}
+ .lbl{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);margin-bottom:6px}
+ .pprice b{font-size:18px}
+ .pweeks span:last-child{font-size:15px;color:var(--text,#fff)}
+ .pstat{display:block}
+ .plist .acts{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;justify-content:stretch}
+ .plist .acts .btn{width:100%}
+}
+.pweeks{font-size:15px;color:var(--text,#fff)}
+.pprice{font-size:15px}
+
+.plist .acts{grid-template-columns:repeat(4,88px)}
+.plist .acts .btn{width:88px}
+.phead,.prop{grid-template-columns:minmax(200px,1fr) 96px 90px 120px 376px}
+.btn.bad{color:var(--bad,#ff7a7a);border-color:rgba(255,122,122,.35)}
+@container (max-width:1000px){
+ .phead{display:none}
+ .prop{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"info info info" "price weeks stat" "acts acts acts";row-gap:16px;column-gap:16px;align-items:start}
+ .pinfo{grid-area:info}.pprice{grid-area:price}.pweeks{grid-area:weeks}.pstat{grid-area:stat}
+ .plist .acts{grid-area:acts;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;justify-content:stretch}
+ .plist .acts .btn{width:100%}
+ .lbl{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);margin-bottom:6px}
+ .pstat{display:block}
+}
+
+.rlist{container-type:inline-size}
+.rlist.card{padding-top:6px;padding-bottom:6px}
+.rhead,.rrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 140px 200px;column-gap:20px;align-items:center}
+.rhead{padding:6px 8px 10px;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);border-bottom:1px solid var(--line)}
+.rrow{min-height:76px;display:grid!important;border-radius:0}
+.rrow .rcell{display:flex;align-items:center}
+.rbud{justify-content:flex-end;text-align:right}
+.rrow .rmain{min-width:0}
+.rrow .rmain h3{margin:0 0 4px}
+@container (max-width:760px){
+  .rhead{display:none!important}
+ .rrow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px;align-items:start}
+ .rrow .rmain{grid-column:1/-1}
+ .rrow .rcell{flex-direction:column;align-items:flex-start;gap:6px}
+ .rbud{justify-content:flex-start;text-align:left}
+}
+
+.unit{font:500 12px var(--sans);color:var(--muted,#8c86a0);margin-left:6px;text-transform:none;letter-spacing:0}
+td .unit,.rbud .unit,.pprice .unit,.tile .unit{display:block;margin:2px 0 0}
+.rbud .unit{text-align:right}
+@media(max-width:700px){.rbud .unit{text-align:left}}
+
+.prop.on{outline:2px solid var(--pri,#8123FF);outline-offset:-2px;border-radius:12px;background:rgba(129,35,255,.07);margin:0 -14px;padding-left:14px!important;padding-right:14px!important;border-top-color:transparent}
+.prop.on .pmatch{right:14px}
+.prop.on+.prop{border-top-color:transparent}
+.item.on{outline:2px solid var(--pri,#8123FF);outline-offset:-2px;border-radius:10px}
+
+.prop{position:relative}
+.prop .pname{padding-right:112px;min-height:28px}
+.prop .pmatch{position:absolute;top:14px;right:0;min-width:92px;justify-content:center;text-align:center;margin:0}
+
+.chathead{display:flex;align-items:center;gap:12px;margin:28px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+.chathead .ct{font:600 16px var(--sans);color:var(--text,#fff)}
+.chathead .muted{font-size:13px;margin-top:2px}
+
+@container (max-width:760px){
+ .rrow{min-height:0;padding:18px 8px;border-radius:0}
+ .rlist{padding-top:0;padding-bottom:0}
+ .rrow .rbud .unit{margin-top:0}
+ .rrow .rcell{min-height:0;justify-content:flex-start}
+ .rrow .rcell .pill,.rrow .rbud .mono,.rrow .rcell>.muted{display:inline-flex;align-items:center;height:30px;line-height:1;margin:0}
+ .rrow .rbud .mono{display:block;height:auto;white-space:nowrap;line-height:30px}
+ .rrow .rbud .unit{display:block;line-height:1;margin-top:-2px}
+ .rbud .unit,.rrow .rbud .unit{text-align:left;margin:0}
+}
+
+@container (max-width:520px){
+ .rrow{grid-template-columns:1fr;row-gap:8px;margin:0;padding:16px 0}
+ .rrow .rcell{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:30px}
+ .rrow .rcell .lbl{flex:0 0 112px;margin:0}
+ .rrow .rbud{align-items:center}
+ .rrow .rbud .mono{height:auto;line-height:1.2}
+ .rrow .rbud .unit{display:inline;margin:0 0 0 6px}
+ .rrow .rbud .mono{display:inline}
+}
+
+@container (max-width:760px){
+ .rrow .rcell{gap:2px}
+ .rrow .rcell .pill{padding:0;background:none;border:0;border-radius:0;height:auto;min-height:0;font-size:14px;font-weight:600}
+ .rrow .rcell .pill.gray{font-weight:500}
+ .rrow .rcell .pill,.rrow .rbud .mono,.rrow .rcell>.muted{height:auto;line-height:24px}
+}
+@container (max-width:520px){ .rrow .rcell{gap:12px} }
+
+.brand::before{display:none!important}
+.brand #brandLogo{display:flex;flex:none}
+.brand .brandlogo{width:30px;height:30px;font-size:14px;border-radius:8px;flex:none}
+.brand .brandlogo img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.brand .adminlogo{background:var(--accent,#8123FF);color:#fff}
+.brand .bt{font-size:14.5px;white-space:nowrap}
+@media (max-width:860px){.sidebar .brand .brandlogo{font-size:14px}.sidebar .brand .bt{display:none}}
+
+#landing{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);color:var(--ink)}
+#landing[hidden]{display:none}
+.lnav{display:flex;align-items:center;justify-content:space-between;padding:16px max(24px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line)}
+.lbrand{display:flex;align-items:center;gap:10px;font:700 17px var(--sans)}
+.lbrand .logo{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff}
+.llinks{display:flex;align-items:center;gap:6px}
+.llinks button:not(.btn){background:none;border:0;color:var(--muted);font:500 14px var(--sans);padding:8px 12px;cursor:pointer}
+.llinks button:not(.btn):hover{color:var(--ink)}
+.lhero{text-align:center;padding:84px 24px 56px;max-width:860px;margin:0 auto}
+.lhero .pill-top{display:inline-block;padding:5px 14px;border:1px solid var(--line);border-radius:99px;font:500 13px var(--sans);color:var(--accent);background:var(--accent-soft);margin-bottom:22px}
+.lhero h1{font:700 52px/1.08 var(--disp);letter-spacing:-.02em}
+.lhero p{font-size:18px;color:var(--muted);margin:20px auto 0;max-width:640px;line-height:1.5}
+.lcta{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.btn.big{padding:13px 22px;font-size:15px}
+.lstats{display:flex;justify-content:center;gap:56px;margin-top:48px;flex-wrap:wrap}
+.lstats b{display:block;font:700 28px var(--disp)}.lstats span{color:var(--muted);font-size:13px}
+.lsec{max-width:1000px;margin:0 auto;padding:40px 24px}
+.lsec h2{text-align:center;font:700 30px var(--disp);margin-bottom:26px}
+.lchoose,.lsteps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lsteps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lc{display:flex;flex-direction:column;gap:12px;padding:28px}
+.lc h3{font:600 22px var(--disp)}.lc ul{margin:0;padding-left:18px;color:var(--muted);line-height:1.8;flex:1}
+.lc .btn{align-self:flex-start}
+.lic{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lsteps .n{width:32px;height:32px;border-radius:99px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:12px}
+.lfoot{text-align:center;padding-bottom:70px}
+.lwrap{max-width:680px;margin:0 auto;padding:36px 24px 70px}
+.lwrap .chosen{display:table;margin:14px 0 6px;padding:4px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font:600 13px var(--sans)}
+@media(max-width:760px){.lchoose,.lsteps{grid-template-columns:1fr}.lhero h1{font-size:36px}.llinks button:not(.btn){display:none}.llinks button[data-act=enter]{display:none}}
+
+.lshotwrap{max-width:1040px;margin:8px auto 24px;padding:0 24px}
+.shot{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0c0a14;box-shadow:0 30px 80px rgba(129,35,255,.22),0 0 0 1px rgba(255,255,255,.03);text-align:left;pointer-events:none}
+.sbar{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);background:#100d1a}
+.sbar i{width:10px;height:10px;border-radius:99px;background:#2b2540}
+.sbody{display:grid;grid-template-columns:190px minmax(0,1fr)}
+.sside{padding:14px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.sb{display:flex;align-items:center;gap:8px;font:700 12px var(--sans);padding:2px 6px 14px}
+.sl{width:22px;height:22px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font:700 11px var(--sans);flex:none}
+.sn{padding:8px 10px;border-radius:8px;font:500 12px var(--sans);color:var(--muted)}
+.sn.on{background:var(--accent-soft);color:var(--accent)}
+.smain{padding:18px 20px;min-width:0}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.shead b{display:block;font:700 18px var(--disp)}.shead span{font-size:12px;color:var(--muted)}
+.sbtn{background:var(--accent);color:#fff;font:600 12px var(--sans);padding:8px 12px;border-radius:8px;white-space:nowrap}
+.stiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.st small{display:block;font:600 9px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.st b{display:block;font:700 22px var(--disp);margin:3px 0 1px}.st span{font-size:10px;color:var(--muted)}
+.pvcols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px}
+.pvpanel{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface);min-width:0}
+.pvpanel h4{font:600 12px var(--sans);margin-bottom:8px}
+.pvrow{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr .9fr .5fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.pvrow b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvrow em{font-style:normal;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:99px;font-size:10px}
+.pvprov{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.pvprov div{flex:1;min-width:0}.pvprov b{display:block;font:600 11px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvprov div span{font-size:10px;color:var(--muted)}
+.pvprov em{font-style:normal;font-size:10px;color:var(--good,#4ade80);background:var(--good-soft,rgba(74,222,128,.12));padding:2px 8px;border-radius:99px;white-space:nowrap}
+@media(max-width:820px){.sbody{grid-template-columns:1fr}.sside{display:none}.pvcols{grid-template-columns:1fr}.stiles{grid-template-columns:repeat(2,1fr)}.pvrow span:nth-of-type(2),.pvrow span:nth-of-type(3){display:none}.pvrow{grid-template-columns:1fr auto}}
+
+.logout{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);font:500 14px var(--sans);cursor:pointer}
+.logout:hover{color:var(--ink);background:var(--accent-soft)}
+@media(max-width:860px){.logout span{display:none}.logout{justify-content:center;padding:10px 0}}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#au-q{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:400 14px var(--sans);width:100%;max-width:320px}
+#au-q:focus{outline:2px solid var(--accent);outline-offset:1px}
+.web-ext{display:flex;gap:12px;flex-wrap:wrap}.web-chip{padding:12px 16px;min-width:150px}.web-chip b{font:700 20px var(--disp)}
+</style>
+
+<div id="landing" hidden></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand" id="brand"><span id="brandLogo"></span><span class="bt">Partner RFP Exchange</span></div>
+  <nav class="side" id="side"></nav>
+  <div class="help"><div>Need help?</div><a href="#" onclick="return false">Contact support &rarr;</a></div>
+<button class="logout" id="logout" data-act="logout"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Log out</span></button>
+</aside>
+<div class="col">
+<header class="top">
+  <div class="seg" role="group" aria-label="View as">
+    <button data-act="role" data-v="client" id="r-client">Requester</button>
+    <button data-act="role" data-v="provider" id="r-provider">Provider</button>
+    <button data-act="role" data-v="admin" id="r-admin">Admin</button>
+  </div>
+  <select id="who" aria-label="Acting as company"></select>
+  <div class="spacer"></div>
+  
+  <button class="btn" data-act="landing" id="signup">Home</button><button class="bell" data-act="bell" id="bell">Notifications</button>
+</header>
+<div id="drawer"></div>
+<main id="main" class="content"></main>
+</div>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ---------- sample data ---------- */
+var S={role:'client',companyId:'c1',tab:'dash',rfpId:null,thread:null,bell:false,land:'home',requireApproval:false,
+companies:[
+{id:'c1',type:'client',name:'Harbor Robotics',status:'approved',blurb:'Series B hardware startup, 85 people'},
+{id:'c2',type:'client',name:'Northfield Dental Group',status:'approved',blurb:'12-location dental practice'},
+{id:'p1',type:'provider',name:'Ledgerline CFO',status:'approved',services:['Fractional CFO','FP&A'],blurb:'Fractional CFO firm for venture-backed SaaS and hardware'},
+{id:'p2',type:'provider',name:'Brightpath Accounting',status:'approved',services:['Bookkeeping','Tax','Audit readiness'],blurb:'Full-service accounting firm, 40 staff'},
+{id:'p3',type:'provider',name:'Quill & Co Advisory',status:'approved',services:['Transaction advisory','Quality of earnings'],blurb:'Boutique M&A and diligence team'},
+{id:'c3',type:'client',name:'Lumen Biotech',status:'pending',blurb:'Early-stage biotech, 30 people. Awaiting approval.'},
+{id:'p4',type:'provider',name:'Stackwise Systems',status:'pending',services:['ERP implementation'],blurb:'Finance systems consultants. Awaiting approval.'}],
+users:[
+{id:'u1',companyId:'c1',name:'Dana Whitfield',email:'dana@harborrobotics.com',role:'Owner'},
+{id:'u2',companyId:'c1',name:'Marcus Lee',email:'marcus@harborrobotics.com',role:'Member'},
+{id:'u3',companyId:'c2',name:'Priya Nair',email:'priya@northfielddental.com',role:'Owner'},
+{id:'u4',companyId:'p1',name:'Tom Ellery',email:'tom@ledgerline.co',role:'Owner'},
+{id:'u5',companyId:'p1',name:'Aisha Grant',email:'aisha@ledgerline.co',role:'Member'},
+{id:'u6',companyId:'p2',name:'Carlos Diaz',email:'carlos@brightpath.com',role:'Owner'},
+{id:'u7',companyId:'p3',name:'Helen Ro',email:'helen@quillco.com',role:'Owner'},
+{id:'u8',companyId:'p4',name:'Sam Okoro',email:'sam@stackwise.io',role:'Owner'}],
+rfps:[
+{id:'r1',companyId:'c1',by:'Dana Whitfield',title:'Fractional CFO for Series B close',category:'Fractional CFO',desc:'We are raising a Series B in Q1 and need a CFO-level partner for the model, board reporting and diligence prep. About 15 hours a week for six months.',min:8000,max:15000,bt:'monthly',deadline:'2027-01-16',vis:'open',invited:[],files:['scope-of-work.pdf'],status:'In review',created:'2026-12-08',awarded:null},
+{id:'r2',companyId:'c1',by:'Marcus Lee',title:'SOC 1 readiness assessment',category:'Audit readiness',desc:'Gap assessment against SOC 1 Type I ahead of customer requests. We use NetSuite and Ramp.',min:20000,max:35000,bt:'total',deadline:'2027-01-30',vis:'targeted',invited:['p2'],files:[],status:'Open',created:'2026-12-15',awarded:null},
+{id:'r3',companyId:'c2',by:'Priya Nair',title:'Quality of earnings for add-on acquisition',category:'Quality of earnings',desc:'Buy-side QoE for a three-location practice with about $6M revenue. Closing target end of Q1.',min:30000,max:50000,bt:'total',deadline:'2027-01-12',vis:'open',invited:[],files:['target-financials.xlsx'],status:'Open',created:'2026-12-18',awarded:null},
+{id:'r4',companyId:'c2',by:'Priya Nair',title:'Monthly bookkeeping cleanup, 12 entities',category:'Bookkeeping',desc:'Catch up six months of reconciliations and set up a monthly close.',min:4000,max:7000,bt:'monthly',deadline:'2026-12-29',vis:'targeted',invited:['p2','p1'],files:[],status:'Pending review',created:'2026-12-22',awarded:null}],
+proposals:[
+{id:'pr1',rfpId:'r1',providerId:'p1',by:'Tom Ellery',price:12000,pt:'monthly',weeks:26,summary:'Senior fractional CFO plus an FP&A analyst. Board deck, driver-based model and data room prep in the first 6 weeks.',files:['ledgerline-proposal.pdf'],status:'Shortlisted'},
+{id:'pr2',rfpId:'r1',providerId:'p2',by:'Carlos Diaz',price:9500,pt:'monthly',weeks:26,summary:'Controller-led support with part-time CFO oversight. Strong on close and audit, lighter on fundraising.',files:[],status:'Submitted'},
+{id:'pr3',rfpId:'r3',providerId:'p3',by:'Helen Ro',price:42000,pt:'total',weeks:5,summary:'Buy-side QoE with dental industry benchmarks. Draft report in week 4.',files:['quill-qoe-proposal.pdf'],status:'Submitted'}],
+messages:[
+{rfpId:'r1',providerId:'p1',from:'provider',name:'Tom Ellery',text:'Thanks for the RFP. Can you share the current cap table and the last 3 board decks?',t:'Dec 20'},
+{rfpId:'r1',providerId:'p1',from:'client',name:'Dana Whitfield',text:'Yes, uploading to the data room today.',t:'Dec 21'}],
+notes:[
+{to:'admin',text:'Stackwise Systems applied as a provider.',t:'Dec 23',read:false},
+{to:'admin',text:'RFP "Monthly bookkeeping cleanup" is waiting for review.',t:'Dec 22',read:false},
+{to:'c1',text:'Ledgerline CFO submitted a proposal on "Fractional CFO for Series B close".',t:'Dec 19',read:false},
+{to:'p1',text:'New open RFP: Quality of earnings for add-on acquisition.',t:'Dec 18',read:false}],
+n:{r:10,pr:10,u:20,c:10},adminRfp:null,review:{},editRfp:null,editProp:false,audit:[],confirm:null,newMsg:false,msgPre:''};
+var PROFILE={c1:{industry:'Hardware and robotics',size:'85 employees',loc:'Pittsburgh, PA',site:'harborrobotics.com',since:'Mar 2026'},c2:{industry:'Healthcare services',size:'140 employees',loc:'Columbus, OH',site:'northfielddental.com',since:'Jun 2026'},
+p1:{industry:'Fractional CFO',size:'12 people',loc:'Austin, TX',site:'ledgerline.co',since:'Feb 2026'},p2:{industry:'Accounting and tax',size:'40 people',loc:'Chicago, IL',site:'brightpath.com',since:'Feb 2026'},p3:{industry:'Transaction advisory',size:'9 people',loc:'New York, NY',site:'quillco.com',since:'Apr 2026'},p4:{industry:'ERP consulting',size:'6 people',loc:'Denver, CO',site:'stackwise.io',since:'Dec 2026'}};
+Object.assign(PROFILE.c1,{about:'Harbor builds autonomous warehouse robots for mid-size logistics operators. We closed our Series B this quarter, have about 85 people across hardware, software and operations, and a two-person finance team that has outgrown spreadsheets.',stage:'Series B',tags:['Fractional CFO','Audit readiness','ERP implementation'],lookingFor:'A finance partner who has worked with venture-backed hardware companies: board reporting, diligence prep and a clean path to our first audit.'});
+Object.assign(PROFILE.c2,{about:'Northfield is a 12-location dental group in Ohio. We grew by acquisition, so each practice came with its own books, vendors and payroll setup.',stage:'Private, owner-operated',tags:['Bookkeeping','Tax','FP&A'],lookingFor:'A bookkeeping and tax team that can consolidate twelve locations onto one close process and give our owners a monthly dashboard.'});
+Object.assign(PROFILE.p1,{about:'Ledgerline is a fractional CFO firm built by former startup finance leaders. We embed a senior CFO and an FP&A analyst with venture-backed teams from seed to Series C, covering the board deck, the driver-based model, fundraising and diligence prep.',clients:'Venture-backed SaaS and hardware companies, seed to Series C',rate:'From $8,000 per month',certs:'CPA-led · Rillet and NetSuite certified'});
+Object.assign(PROFILE.p2,{about:'Brightpath is a 40-person accounting firm that runs the close for growing companies. Controller-led teams handle bookkeeping, tax and audit readiness, with part-time CFO oversight when you need it.',clients:'Multi-entity services, healthcare and e-commerce companies',rate:'From $4,500 per month',certs:'CPA firm · AICPA member · QuickBooks and Rillet certified'});
+Object.assign(PROFILE.p3,{about:'Quill & Co is a boutique transaction advisory team. We run quality of earnings, buy-side and sell-side diligence, and post-close integration for mid-market deals.',clients:'Private equity backed and founder-led companies, $10M to $200M revenue',rate:'Fixed fee per engagement, from $25,000',certs:'CPA and CFA team'});
+Object.assign(PROFILE.p4,{about:'Stackwise helps finance teams choose, implement and clean up their ERP and billing stack.',clients:'Series A to C software companies',rate:'From $6,000 per project',certs:'NetSuite and Rillet implementation partner'});
+S.weights={svc:30,desc:15,rev:15,resp:10,budget:10,client:5,web:15};
+S.reviews=[
+{id:'rv1',providerId:'p1',rfpId:null,rating:5,text:'Ledgerline rebuilt our model and had us board-ready in three weeks. The analyst was great to work with.',by:'Jordan Pike',company:'Orbit Labs',date:'Oct 2026'},
+{id:'rv2',providerId:'p1',rfpId:null,rating:5,text:'Clear communication and no surprises on diligence. Worth every dollar.',by:'Mei Tan',company:'Fieldnote',date:'Sep 2026'},
+{id:'rv3',providerId:'p1',rfpId:null,rating:5,text:'Our CFO-level partner knew our industry cold and spotted two revenue recognition issues early.',by:'Luis Ortega',company:'Brightcell Energy',date:'Aug 2026'},
+{id:'rv4',providerId:'p1',rfpId:null,rating:5,text:'Fast to start, and the monthly reporting package is the best we have had.',by:'Ana Ruiz',company:'Kiln Robotics',date:'Jul 2026'},
+{id:'rv5',providerId:'p1',rfpId:null,rating:4,text:'Strong team. Scheduling got tight during our fundraise but the work was excellent.',by:'Sam Whitaker',company:'Loop Freight',date:'Jun 2026'},
+{id:'rv6',providerId:'p2',rfpId:null,rating:5,text:'Brightpath cleaned up three years of books and now closes in six days.',by:'Pat Gomez',company:'Pine Street Dental',date:'Nov 2026'},
+{id:'rv7',providerId:'p2',rfpId:null,rating:5,text:'Reliable, responsive and thorough on tax. Our audit went smoothly.',by:'Kara Lund',company:'Mosaic Health',date:'Oct 2026'},
+{id:'rv8',providerId:'p2',rfpId:null,rating:4,text:'Good value for a full-service team. Slower on ad hoc questions.',by:'Dev Patel',company:'Greenline Foods',date:'Aug 2026'},
+{id:'rv9',providerId:'p2',rfpId:null,rating:5,text:'They handled our multi-entity consolidation without drama.',by:'Rae Cho',company:'Atlas Care',date:'Jun 2026'},
+{id:'rv10',providerId:'p3',rfpId:null,rating:5,text:'Quill delivered a quality of earnings report that held up in negotiation.',by:'Tom Beck',company:'Redwood Partners',date:'Nov 2026'},
+{id:'rv11',providerId:'p3',rfpId:null,rating:4,text:'Deep diligence experience. Premium pricing, premium work.',by:'Nia Cole',company:'Harbor Point Capital',date:'Sep 2026'},
+{id:'rv12',providerId:'p3',rfpId:null,rating:5,text:'Sharp on the details and quick turnaround on a tight deal timeline.',by:'Eli Marsh',company:'Summit Dental',date:'Jul 2026'}];
+var WEB={
+p1:{synced:'Dec 2026',text:'Fractional CFO services for venture backed startups. Board reporting, fundraising and Series B readiness, driver based financial models, FP&A, data room preparation and investor updates.',ext:[{src:'Clutch',rating:4.9,n:23},{src:'Google',rating:4.8,n:41}]},
+p2:{synced:'Dec 2026',text:'Accounting firm for small businesses. Monthly bookkeeping, month end close, payroll, tax preparation, controller services and audit support.',ext:[{src:'Google',rating:4.6,n:58},{src:'Yelp',rating:4.4,n:17}]},
+p3:{synced:'Dec 2026',text:'Transaction advisory boutique. Quality of earnings, buy side and sell side diligence, working capital analysis, carve out financials for private equity backed add on acquisitions.',ext:[{src:'Clutch',rating:4.7,n:12}]},
+p4:{synced:'Dec 2026',text:'Systems integrator for finance teams. ERP selection, NetSuite and Rillet implementation, data migration, integrations and reporting automation.',ext:[{src:'G2',rating:4.2,n:9}]}};
+Object.keys(WEB).forEach(function(k){if(PROFILE[k])PROFILE[k].web=WEB[k]});
+Object.assign(PROFILE.p1,{budgetMin:6000,budgetMax:30000,budgetType:'monthly'});Object.assign(PROFILE.p2,{budgetMin:3000,budgetMax:15000,budgetType:'monthly'});Object.assign(PROFILE.p3,{budgetMin:20000,budgetMax:120000,budgetType:'total'});Object.assign(PROFILE.p4,{budgetMin:4000,budgetMax:20000,budgetType:'total'});
+var PP={p1:{rating:4.9,resp:24,match:98},p2:{rating:4.8,resp:36,match:94},p3:{rating:4.7,resp:48,match:91},p4:{rating:0,resp:72,match:80}};
+refreshPP();
+
+var TITLES={u1:'Head of Finance',u2:'Controller',u3:'Chief Operating Officer',u4:'Founding Partner',u5:'Senior Manager',u6:'Managing Partner',u7:'Principal',u8:'Director'};
+var CHECKS=['Scope is clear and complete','Budget is realistic for the work','Company details look legitimate','Attachments reviewed','Recipients are appropriate'];
+
+/* ---------- helpers ---------- */
+var $=function(s){return document.querySelector(s)};
+var money=function(n){return '$'+Number(n).toLocaleString('en-US')};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var co=function(id){return S.companies.find(function(c){return c.id===id})};
+function avatar(u,sz){var i=u.name.split(' ').map(function(w){return w[0]}).slice(0,2).join('');return '<span class="avatar" style="width:'+(sz||40)+'px;height:'+(sz||40)+'px" title="Headshot placeholder">'+esc(i)+'</span>'}
+var STAGES=['Pending review','Open','In review','Awarded','Closed'];
+var today=function(){return new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+function nid(){return uuid().replace(/-/g,'').slice(0,10)}
+function notify(to,text){S.notes.unshift({to:to,text:text,t:today(),read:false});}
+function toast(t){var e=$('#toast');e.innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(function(){e.innerHTML=''},2600)}
+function actor(){if(S.role==='admin')return {name:'You (admin)'};return S.users.find(function(u){return ME&&u.id===ME.id})||{name:ME?ME.name:'You'}}
+function needsReview(cid){var c=co(cid);return !!(S.requireApproval||(c&&c.review))}
+function pill(s){var m={'Pending review':'warn','Needs changes':'bad',Open:'',  'In review':'','Awarded':'good','Closed':'gray',Submitted:'gray',Shortlisted:'',Declined:'bad',approved:'good',pending:'warn'};return '<span class="pill '+(m[s]||'')+'">'+esc(s)+'</span>'}
+function pipe(st){var i=STAGES.indexOf(st);return '<div class="pipe">'+STAGES.map(function(s,k){return '<span class="'+(k===i?'on':k<i?'done':'')+'">'+s+'</span>'}).join('')+'</div>'}
+function visibleTo(r,pid){return (r.status==='Open'||r.status==='In review'||r.status==='Awarded'&&r.awarded===pid)&&(r.vis==='open'||r.invited.indexOf(pid)>-1)}
+function files(a){return (a||[]).map(function(f){return '<span class="file">&#9638; '+esc(f)+'</span>'}).join(' ')}
+function unread(){return S.notes.filter(function(n){return n.to===(S.role==='admin'?'admin':S.companyId)&&!n.read}).length}
+
+/* ---------- shell ---------- */
+function shell(){
+  ['client','provider','admin'].forEach(function(r){$('#r-'+r).setAttribute('aria-pressed',S.role===r)});
+  var who=$('#who');
+  if(S.role==='admin'){who.style.display='none'}else{
+    who.style.display='';
+    var list=S.companies.filter(function(c){return c.type===S.role&&c.status==='approved'});
+    who.innerHTML=list.map(function(c){return '<option value="'+c.id+'"'+(c.id===S.companyId?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')}
+  $('#logout').style.display=S.role==='admin'?'none':'';
+  var bc=S.role==='admin'?null:co(S.companyId);$('#brandLogo').innerHTML=bc?logo(bc,'brandlogo'):'<span class="logo brandlogo adminlogo">R</span>';
+  var u=unread();$('#bell').innerHTML='Notifications'+(u?'<b>'+u+'</b>':'');
+  var pend=S.companies.filter(function(c){return c.status==='pending'}).length+S.rfps.filter(function(r){return r.status==='Pending review'}).length;
+  var tabs=S.role==='client'?[['dash','Dashboard'],['rfps','RFPs'],['props','Proposals'],['provs','Providers'],['msgs','Messages'],['short','Shortlist'],['analytics','Analytics'],['profile','Company profile'],['team','Settings']]
+    :S.role==='provider'?[['dash','Dashboard'],['browse','RFPs'],['props','Proposals'],['msgs','Messages'],['profile','Company profile'],['team','Settings']]
+    :[['over','Dashboard'],['approvals','Approvals'+(pend?'<span class="cnt">'+pend+'</span>':'')],['companies','Companies'],['users','Users'],['allrfps','RFPs'],['aprops','Proposals'],['audit','Audit log'],['settings','Settings']];
+  var cur=S.rfpId?(S.role==='client'?'rfps':'browse'):S.tab==='addco'||S.tab==='coedit'?'companies':S.tab==='addprop'?'aprops':S.tab;
+  $('#side').innerHTML=tabs.map(function(t){return '<button data-act="tab" data-v="'+t[0]+'"'+(cur===t[0]?' aria-current="true"':'')+'>'+ICONS[TABICON[t[0]]]+'<span>'+t[1]+'</span></button>'}).join('');
+  var d='';
+  if(S.bell){var mine=S.notes.filter(function(n){return n.to===(S.role==='admin'?'admin':S.companyId)});
+    d='<div class="drawer"><div class="muted" style="padding:6px 10px;font-size:12px">Each item also goes out by email in the real product.</div>'+(mine.length?mine.map(function(n){return '<div class="n '+(n.read?'':'u')+'">'+esc(n.text)+'<div class="muted mono" style="font-size:11px">'+n.t+'</div></div>'}).join(''):'<div class="n">Nothing yet.</div>')+'</div>'}
+  if(S.confirm)d+='<div class="overlay"><div class="modal card stack" role="dialog" aria-modal="true"><h3>'+esc(S.confirm.title)+'</h3><div class="muted">'+esc(S.confirm.body)+'</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="confirmno">Cancel</button><button class="btn pri" style="background:var(--bad);border-color:var(--bad)" data-act="confirmyes">'+esc(S.confirm.label)+'</button></div></div></div>';
+  if(S.why)d+=whyModal();
+  if(S.decline){var dp=S.proposals.find(function(x){return x.id===S.decline});d+='<div class="overlay"><form class="modal card stack f" id="declineForm" data-p="'+dp.id+'" role="dialog" aria-modal="true"><h3>Decline '+esc(co(dp.providerId).name)+'?</h3><div class="muted">They are told their proposal was declined. You can reopen it later.</div><div><label for="dc-text">Reason (optional, shared with the provider)</label><textarea id="dc-text" rows="3" placeholder="For example: outside our budget, or we need deeper industry experience"></textarea></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="closedecline">Cancel</button><button type="submit" class="btn pri" style="background:var(--bad);border-color:var(--bad)">Decline proposal</button></div></form></div>'}
+  $('#drawer').innerHTML=d;
+}
+function render(){shell();landingRender();var m=$('#main');
+  if(S.role==='client')m.innerHTML=S.editRfp?editRfpView():S.rfpId?clientRfp():S.tab==='new'?newRfp():S.tab==='team'?team():S.tab==='props'?clientProps():S.tab==='provs'?directory():S.tab==='msgs'?inbox():S.tab==='short'?shortlist():S.tab==='analytics'?analytics():S.tab==='rfps'?clientList():clientDash();
+  else if(S.role==='provider')m.innerHTML=S.rfpId?provRfp():S.tab==='props'?provProps():S.tab==='team'?team():S.tab==='msgs'?inbox():S.tab==='browse'?browse():provDash();
+  else if(S.adminRfp)m.innerHTML=adminRfp();
+  else m.innerHTML=S.tab==='approvals'?approvals():S.tab==='companies'?companiesView():S.tab==='users'?adminUsers():S.tab==='allrfps'?allRfps():S.tab==='settings'?settings():S.tab==='audit'?auditView():S.tab==='aprops'?adminProps():S.tab==='addco'?addCompany():S.tab==='addprop'?addProp():overview();
+  if(S.viewCo)m.innerHTML=coProfile(S.viewCo);else if((S.tab==='profile'&&S.role!=='admin')||(S.tab==='coedit'&&S.role==='admin'))m.innerHTML=profileEdit();
+  var c=document.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight}
+
+/* ---------- requester ---------- */
+var IC=function(p){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+var ICONS={building:IC('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>'),grid:IC('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),file:IC('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),send:IC('<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>'),users:IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.2 2.3 3.5 5.2"/>'),chat:IC('<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.3A8 8 0 1 1 21 12z"/>'),heart:IC('<path d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.6 3.6 4.5 6.8 4.5c2 0 3.6 1.1 5.2 3 1.6-1.9 3.2-3 5.2-3 3.2 0 5.1 3.1 4 6.2C19.5 15.4 12 20 12 20z"/>'),bars:IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),gear:IC('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),check:IC('<path d="M20 6 9 17l-5-5"/>'),clock:IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')};
+var TABICON={profile:'building',dash:'grid',over:'grid',rfps:'file',browse:'file',allrfps:'file',props:'send',provs:'users',companies:'users',users:'building',msgs:'chat',short:'heart',analytics:'bars',team:'gear',settings:'gear',approvals:'check',audit:'clock',aprops:'send'};
+
+/* ---------- audit log (admin-only, append-only) ---------- */
+function actorInfo(){return S.role==='admin'?{who:'Platform admin',co:'Rillet',role:'admin'}:{who:actor().name,co:co(S.companyId).name,role:S.role}}
+function log(action,type,rid,label,changes,detail){var a=actorInfo();S.audit.unshift({id:'a'+nid(),t:new Date().toISOString(),who:a.who,co:a.co,role:a.role,action:action,type:type,rid:rid,label:label,changes:changes||[],detail:detail||''})}
+function fdate(iso){return new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+var LBL={bt:'Budget type',pt:'Pricing basis',budgetType:'Typical engagement basis',budgetMin:'Typical engagement min',budgetMax:'Typical engagement max',title:'Title',category:'Category',deadline:'Due date',min:'Budget min',max:'Budget max',desc:'Description',files:'Attachments',price:'Price',weeks:'Duration (weeks)',summary:'Approach',tagline:'Tagline',about:'About',tags:'Specialties',industry:'Industry',size:'Size',loc:'Location',site:'Website',rate:'Pricing',certs:'Credentials',clients:'Clients served',stage:'Stage',lookingFor:'Looking for'};
+function fv(k,v){if(k==='bt'||k==='pt'||k==='budgetType')return v==='monthly'?'Per month':'Total';return (k==='min'||k==='max'||k==='price'||k==='budgetMin'||k==='budgetMax')?money(v):(v===''||v==null?'none':String(v))}
+function diffs(b,a){var out=[];Object.keys(a).forEach(function(k){if(String(b[k])!==String(a[k]))out.push({f:LBL[k]||k,from:fv(k,b[k]),to:fv(k,a[k])})});return out}
+function keptFiles(form,list){var k=[];form.querySelectorAll('[name=keep]').forEach(function(c,i){if(c.checked)k.push(list[i])});return k}
+function seedAudit(){var A=function(t,who,c,role,action,type,rid,label,ch,d){S.audit.push({id:'s'+S.audit.length,t:t,who:who,co:c,role:role,action:action,type:type,rid:rid,label:label,changes:ch||[],detail:d||''})};
+  A('2026-12-23T10:41:00','Sam Okoro','Stackwise Systems','provider','Company applied','Company','p4','Stackwise Systems');
+  A('2026-12-22T15:20:00','Priya Nair','Northfield Dental Group','client','Created RFP','RFP','r4','Monthly bookkeeping cleanup, 12 entities',[],'Sent to 2 providers. Waiting for admin review.');
+  A('2026-12-21T11:05:00','Dana Whitfield','Harbor Robotics','client','Sent message','Message','r1','Fractional CFO for Series B close',[],'To Ledgerline CFO');
+  A('2026-12-20T17:48:00','Dana Whitfield','Harbor Robotics','client','Shortlisted proposal','Proposal','r1','Ledgerline CFO on Fractional CFO for Series B close',[{f:'Status',from:'Submitted',to:'Shortlisted'}]);
+  A('2026-12-19T09:12:00','Tom Ellery','Ledgerline CFO','provider','Submitted proposal','Proposal','r1','Ledgerline CFO on Fractional CFO for Series B close',[],'$12,000 over 26 weeks');
+  A('2026-12-18T13:30:00','Platform admin','Rillet','admin','Published RFP','RFP','r3','Quality of earnings for add-on acquisition',[{f:'Status',from:'Pending review',to:'Open'}]);
+  A('2026-12-18T09:02:00','Priya Nair','Northfield Dental Group','client','Created RFP','RFP','r3','Quality of earnings for add-on acquisition');
+  A('2026-12-15T16:10:00','Platform admin','Rillet','admin','Published RFP','RFP','r2','SOC 1 readiness assessment',[{f:'Status',from:'Pending review',to:'Open'}]);
+  A('2026-12-15T11:44:00','Marcus Lee','Harbor Robotics','client','Created RFP','RFP','r2','SOC 1 readiness assessment');
+  A('2026-12-10T10:15:00','Dana Whitfield','Harbor Robotics','client','Edited RFP','RFP','r1','Fractional CFO for Series B close',[{f:'Budget max',from:'$12,000',to:'$15,000'}]);
+  A('2026-12-08T16:30:00','Platform admin','Rillet','admin','Published RFP','RFP','r1','Fractional CFO for Series B close',[{f:'Status',from:'Pending review',to:'Open'}]);
+  A('2026-12-08T14:02:00','Dana Whitfield','Harbor Robotics','client','Created RFP','RFP','r1','Fractional CFO for Series B close');
+  S.audit.sort(function(a,b){return a.t<b.t?1:-1})}
+seedAudit();
+function auditRows(list){return list.map(function(e){return '<details class="aud" data-t="'+e.type+'" data-q="'+esc((e.who+' '+e.co+' '+e.action+' '+e.label).toLowerCase())+'"><summary><span class="mono muted">'+fdate(e.t)+'</span><span><b>'+esc(e.who)+'</b><div class="muted">'+esc(e.co)+' · '+e.role+'</div></span><span>'+pill(e.action)+'</span><span><b>'+esc(e.label)+'</b><div class="muted">'+esc(e.type)+(e.rid?' · '+e.rid.toUpperCase():'')+'</div></span></summary><div class="diffs">'+(e.changes.length?e.changes.map(function(c){return '<div class="drow"><span class="k">'+esc(c.f)+'</span><span class="from">'+esc(c.from)+'</span><span class="muted">&rarr;</span><b>'+esc(c.to)+'</b></div>'}).join(''):'')+(e.detail?'<div class="muted">'+esc(e.detail)+'</div>':'')+(!e.changes.length&&!e.detail?'<div class="muted">No field changes recorded.</div>':'')+'<div class="muted mono" style="font-size:11px;margin-top:6px">Entry '+e.id+' · '+e.t+'</div></div></details>'}).join('')}
+function auditView(){
+  return '<div class="pagehead"><div><h1>Audit log</h1><p>Every change on the platform, newest first. Only admins can see this, and entries can\'t be edited or deleted.</p></div></div>'+
+  '<div class="row f" style="margin-bottom:12px"><input type="text" id="auditsearch" placeholder="Search by person, company, action or record" aria-label="Search audit log" style="flex:1;min-width:220px"><select id="auditType" aria-label="Filter by type" style="width:auto"><option value="">All types</option>'+['RFP','Proposal','Company','Team','Message','Settings'].map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></div>'+
+  '<div class="card" id="auditList">'+auditRows(S.audit)+'<div class="muted" id="auditEmpty" hidden style="padding:12px">No entries match.</div></div>'}
+function history(rid){var l=S.audit.filter(function(e){return e.rid===rid&&(e.type==='RFP'||e.type==='Proposal')});return '<div class="card"><h3 style="margin-bottom:8px">Change history</h3>'+(l.length?auditRows(l):'<div class="muted">No changes recorded.</div>')+'</div>'}
+
+function hrs(n){return n?n+'h':'-'}
+function pcard(p){var q=PP[p.id]||{};return '<div class="pcard"><div class="row sb">'+logo(p,'')+''+matchPill(p.id)+'</div><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.services[0])+'</div><div class="row sb muted" style="margin-top:6px"><span>&#9202; '+hrs(q.resp)+'</span><span>&#9733; '+(q.rating||'New')+'</span></div></div>'}
+function prow(p){var q=PP[p.id]||{};return '<div class="prow">'+logo(p,'round')+'<div class="pmain"><button class="lnk nm" data-act="viewco" data-v="'+p.id+'">'+esc(p.name)+'</button><div class="muted">'+esc(p.services[0])+'</div><div class="muted pmeta2" style="display:flex;gap:14px;margin-top:2px"><span>&#9202; '+hrs(q.resp)+'</span><span>&#9733; '+(q.rating||'New')+'</span></div></div>'+matchPill(p.id)+'</div>'}
+function stat(label,n,sub,go){var inner=(go?'<span class="pvbox" aria-hidden="true">&rarr;</span>':'')+'<div class="k">'+label+'</div><div class="n">'+n+'</div><div class="muted" style="font-size:13px">'+sub+'</div>';return go?'<button type="button" class="card tile link" data-act="tab" data-v="'+go+'">'+inner+'</button>':'<div class="card tile">'+inner+'</div>'}
+function welcome(sub){return '<div class="pagehead"><div><h1>Welcome back, '+esc(actor().name.split(' ')[0])+'</h1><p>'+sub+'</p></div>'+(S.role==='client'?'<button class="btn pri" data-act="tab" data-v="new">+ New RFP</button>':'')+'</div>'}
+function rfpTable(rs,mode){
+  return '<div class="card tablewrap"><div class="row sb" style="margin-bottom:6px"><h3>Recent RFP activity</h3><button class="btn sm" data-act="tab" data-v="'+(mode==='client'?'rfps':'browse')+'">View all RFPs &rarr;</button></div><table><thead><tr><th>RFP</th><th>Category</th>'+(mode==='client'?'<th>Proposals</th><th>Best response</th>':'<th>Budget</th><th>Due</th>')+'<th>Status</th><th></th></tr></thead><tbody>'+(rs.length?rs.map(function(r){
+    var ps=S.proposals.filter(function(p){return p.rfpId===r.id}),best=ps.length?Math.min.apply(null,ps.map(function(p){return (PP[p.providerId]||{}).resp||99})):0;
+    var mine=S.proposals.find(function(p){return p.rfpId===r.id&&p.providerId===S.companyId});
+    return '<tr style="cursor:pointer" data-act="open" data-v="'+r.id+'"><td><div class="row" style="flex-wrap:nowrap;gap:12px"><span class="ico">'+ICONS.file+'</span><div><b>'+esc(r.title)+'</b>'+(mode==='provider'?'<div class="muted">'+esc(co(r.companyId).name)+'</div>':'')+'</div></div></td><td>'+esc(r.category)+'</td>'+(mode==='client'?'<td class="mono">'+ps.length+'</td><td class="mono">'+hrs(best)+'</td>':'<td class="mono">'+bud(r)+'</td><td class="mono">'+r.deadline+'</td>')+'<td>'+(mode==='provider'&&mine?pill(mine.status):pill(r.status))+'</td><td class="chev">&rsaquo;</td></tr>'}).join(''):'<tr><td colspan="6" class="muted">Nothing yet.</td></tr>')+'</tbody></table></div>'}
+
+function clientDash(){
+  var mine=S.rfps.filter(function(r){return r.companyId===S.companyId}),ids=mine.map(function(r){return r.id});
+  var ps=S.proposals.filter(function(p){return ids.indexOf(p.rfpId)>-1});
+  var active=mine.filter(function(r){return r.status==='Open'||r.status==='In review'}).length,newp=ps.filter(function(p){return p.status==='Submitted'}).length,sl=ps.filter(function(p){return p.status==='Shortlisted'}).length;
+  var avg=ps.length?Math.round(ps.reduce(function(a,p){return a+((PP[p.providerId]||{}).resp||0)},0)/ps.length)+'h':'-';
+  var top=S.companies.filter(function(c){return c.type==='provider'&&c.status==='approved'}).sort(function(a,b){return bestFor(b.id,S.companyId).score-bestFor(a.id,S.companyId).score}).slice(0,3);
+  return '<div class="dgrid"><div>'+welcome("Here's what's happening with your RFPs.")+'<div class="tiles two">'+stat('Active RFPs',active,newp+' new proposal'+(newp===1?'':'s'),'rfps')+stat('Proposals received',ps.length,'Across all RFPs','props')+stat('Shortlisted providers',sl,'Across all RFPs','short')+stat('Avg. response time',avg,'First response','analytics')+'</div>'+rfpTable(mine.slice(0,5),'client')+'</div>'+
+  '<aside class="card rail"><h3 style="margin-bottom:12px">Top matching providers</h3>'+top.map(prow).join('')+'<div class="railfoot"><button class="btn sm" style="border:0;color:var(--accent)" data-act="tab" data-v="provs">View all providers &rarr;</button></div></aside></div>'}
+
+function provDash(){
+  var vis=S.rfps.filter(function(r){return visibleTo(r,S.companyId)}),open=vis.filter(function(r){return r.status==='Open'}).length,inv=vis.filter(function(r){return r.vis==='targeted'}).length;
+  var mine=S.proposals.filter(function(p){return p.providerId===S.companyId}),won=mine.filter(function(p){return p.status==='Awarded'}).length;
+  return welcome("Here's what's happening with your opportunities.")+'<div class="tiles">'+stat('Open RFPs',open,'Available to you','browse')+stat('Invitations',inv,'Sent directly to you','browse')+stat('Proposals sent',mine.length,mine.filter(function(p){return p.status==='Shortlisted'}).length+' shortlisted','props')+stat('Awarded',won,'Projects won','props')+'</div>'+rfpTable(vis.slice(0,5),'provider')}
+
+function analytics(){
+  var mine=S.rfps.filter(function(r){return r.companyId===S.companyId}),max=1;
+  var rows=mine.map(function(r){var ps=S.proposals.filter(function(p){return p.rfpId===r.id}),pr=ps.map(function(p){return p.price});max=Math.max(max,ps.length);return {r:r,n:ps.length,lo:pr.length?Math.min.apply(null,pr):0,hi:pr.length?Math.max.apply(null,pr):0,avg:pr.length?Math.round(pr.reduce(function(a,b){return a+b},0)/pr.length):0}});
+  return '<div class="pagehead"><div><h1>Analytics</h1><p>How your RFPs are performing</p></div></div><div class="card stack" style="margin-bottom:16px"><h3>Proposals per RFP</h3>'+rows.map(function(x){return '<div class="bar"><span class="trunc">'+esc(x.r.title)+'</span><div class="track"><div class="fill" style="width:'+(x.n/max*100)+'%"></div></div><b class="mono">'+x.n+'</b></div>'}).join('')+'</div>'+
+  '<div class="card tablewrap"><h3>Pricing vs budget</h3><table><thead><tr><th>RFP</th><th>Your budget</th><th>Lowest</th><th>Highest</th><th>Average</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td><b>'+esc(x.r.title)+'</b></td><td class="mono">'+bud(x.r)+'</td><td class="mono">'+(x.n?money(x.lo):'-')+'</td><td class="mono">'+(x.n?money(x.hi):'-')+'</td><td class="mono">'+(x.n?money(x.avg):'-')+'</td></tr>'}).join('')+'</tbody></table></div>'}
+
+function clientProps(){
+  var ids=S.rfps.filter(function(r){return r.companyId===S.companyId}).map(function(r){return r.id});
+  var ps=S.proposals.filter(function(p){return ids.indexOf(p.rfpId)>-1});
+  return '<div class="pagehead"><div><h1>Proposals</h1><p>Every proposal received across your RFPs</p></div></div><div class="card tablewrap"><table><thead><tr><th>Provider</th><th>RFP</th><th>Price</th><th>Weeks</th><th>Status</th><th></th></tr></thead><tbody>'+(ps.length?ps.map(function(p){var r=S.rfps.find(function(x){return x.id===p.rfpId});return '<tr style="cursor:pointer" data-act="open" data-v="'+r.id+'"><td><b>'+esc(co(p.providerId).name)+'</b></td><td>'+esc(r.title)+'</td><td class="mono">'+pr(p)+'</td><td class="mono">'+p.weeks+'</td><td>'+pill(p.status)+'</td><td><button class="btn sm" data-act="msgopen" data-v="'+r.id+'" data-p="'+p.providerId+'">Message</button></td></tr>'}).join(''):'<tr><td colspan="6" class="muted">No proposals yet.</td></tr>')+'</tbody></table></div>'}
+
+function shortlist(){
+  var ids=S.rfps.filter(function(r){return r.companyId===S.companyId}).map(function(r){return r.id});
+  var ps=S.proposals.filter(function(p){return ids.indexOf(p.rfpId)>-1&&p.status==='Shortlisted'});
+  return '<div class="pagehead"><div><h1>Shortlist</h1><p>Providers you are seriously considering</p></div></div>'+(ps.length?'<div class="pgrid">'+ps.map(function(p){var r=S.rfps.find(function(x){return x.id===p.rfpId}),c=co(p.providerId);return '<div class="pcard"><div class="row sb">'+logo(c,'')+''+pill('Shortlisted')+'</div><b>'+esc(c.name)+'</b><div class="muted">'+esc(r.title)+'</div><div class="mono">'+pr(p)+' · '+p.weeks+' weeks</div><div class="row" style="margin-top:6px"><button class="btn sm" data-act="msgopen" data-v="'+r.id+'" data-p="'+c.id+'">Chat</button><button class="btn sm pri" data-act="open" data-v="'+r.id+'">Review &amp; award</button></div></div>'}).join('')+'</div>':'<div class="card muted">Nothing shortlisted yet. Open an RFP and click Shortlist on a proposal.</div>')}
+
+function directory(){
+  var ps=S.companies.filter(function(c){return c.type==='provider'&&c.status==='approved'}).sort(function(a,b){return bestFor(b.id,S.companyId).score-bestFor(a.id,S.companyId).score});
+  return '<div class="pagehead"><div><h1>Providers</h1><p>Vetted providers on the platform</p></div></div><div class="f" style="margin-bottom:16px"><input type="text" id="dirsearch" placeholder="Search by name or service" aria-label="Search providers" autocomplete="off"></div><div class="pgrid" id="dirgrid">'+
+  ps.map(function(p){var q=PP[p.id]||{};return '<div class="pcard" data-q="'+esc((p.name+' '+p.services.join(' ')+' '+p.blurb).toLowerCase())+'"><div class="row sb">'+logo(p,'')+''+matchPill(p.id)+'</div><button class="lnk nm" data-act="viewco" data-v="'+p.id+'">'+esc(p.name)+'</button><div class="muted">'+esc(p.blurb)+'</div><div class="tags">'+p.services.map(function(x){return '<span class="pill gray">'+esc(x)+'</span>'}).join('')+'</div><div class="row sb muted"><span>&#9202; '+hrs(q.resp)+' avg. response</span><span>&#9733; '+(q.rating||'New')+'</span></div><div class="cardacts"><button class="btn sm" data-act="viewco" data-v="'+p.id+'">View profile</button><button class="btn sm pri" data-act="reqprov" data-v="'+p.id+'">Request proposal</button></div></div>'}).join('')+'</div>'}
+
+function inbox0(){
+  var my=S.role==='client'?S.rfps.filter(function(r){return r.companyId===S.companyId}).map(function(r){return r.id}):null,seen={},th=[];
+  S.messages.slice().reverse().forEach(function(m){var ok=S.role==='client'?my.indexOf(m.rfpId)>-1:m.providerId===S.companyId,k=m.rfpId+'|'+m.providerId;if(ok&&!seen[k]){seen[k]=1;th.push(m)}});
+  return '<div class="pagehead"><div><h1>Messages</h1><p>Conversations on your RFPs</p></div></div><div class="card"><div class="list">'+(th.length?th.map(function(m){var r=S.rfps.find(function(x){return x.id===m.rfpId}),o=S.role==='client'?co(m.providerId):co(r.companyId);
+    return '<div class="item'+(S.rfpId===r.id&&S.thread===m.providerId?' on':'')+'" data-act="msgopen" data-v="'+r.id+'" data-p="'+m.providerId+'"><div class="row" style="flex-wrap:nowrap;gap:12px">'+logo(o,'')+'<div><b>'+esc(o.name)+'</b> <span class="muted">· '+esc(r.title)+'</span><div class="muted">'+esc(m.name)+': '+esc(m.text)+'</div></div></div><span class="muted mono">'+m.t+'</span></div>'}).join(''):'<div class="muted" style="padding:12px">No conversations yet. Open an RFP to start one.</div>')+'</div></div>'}
+
+
+function editRfpView(){
+  var r=S.rfps.find(function(x){return x.id===S.editRfp}),n=S.proposals.filter(function(p){return p.rfpId===r.id}).length;
+  var cats=['Fractional CFO','Bookkeeping','Tax','Audit readiness','Quality of earnings','ERP implementation','FP&A'];
+  return '<button class="back" data-act="canceledit">&larr; Back to RFP</button><div class="pagehead"><div><h1>Edit RFP</h1><p>'+esc(r.title)+'</p></div></div>'+
+  (n?'<div class="banner">'+n+' provider'+(n===1?' has':'s have')+' already responded. They will be notified of your changes.</div>':'')+
+  (r.status==='Needs changes'?'<div class="banner">Saving sends this back to the admin for review.</div>':'')+
+  '<form class="card stack f" id="editRfpForm"><div><label for="e-title">Title</label><input type="text" id="e-title" value="'+esc(r.title)+'" required></div>'+
+  '<div class="grid2"><div><label for="e-cat">Service category</label><select id="e-cat">'+cats.map(function(c){return '<option'+(c===r.category?' selected':'')+'>'+c.replace('&','&amp;')+'</option>'}).join('')+'</select></div><div><label for="e-dead">Proposals due by</label><input type="date" id="e-dead" value="'+r.deadline+'"></div></div>'+
+  '<div class="grid3"><div><label for="e-bt">Budget type</label>'+btSel('e-bt',r.bt)+'</div><div><label for="e-min">Budget minimum (USD)</label><input type="number" id="e-min" value="'+r.min+'" min="0"></div><div><label for="e-max">Budget maximum (USD)</label><input type="number" id="e-max" value="'+r.max+'" min="0"></div></div>'+
+  '<div><label for="e-desc">What do you need done?</label><textarea id="e-desc">'+esc(r.desc)+'</textarea></div>'+
+  '<div><label>Attachments</label>'+(r.files.length?r.files.map(function(f){return '<label class="chk"><input type="checkbox" name="keep" checked> '+esc(f)+'</label>'}).join(''):'<div class="muted">No attachments yet.</div>')+'<input type="file" id="e-file" multiple style="margin-top:8px"></div>'+
+  '<div class="muted">Every change is recorded in the audit log with who made it and what changed.</div><div class="row"><button class="btn pri" type="submit">Save changes</button><button type="button" class="btn" data-act="canceledit">Cancel</button></div></form>'}
+
+
+function eligible(){
+  var out=[];
+  S.proposals.forEach(function(p){var r=S.rfps.find(function(x){return x.id===p.rfpId});if(!r)return;
+    if(S.role==='client'&&r.companyId===S.companyId)out.push({rid:r.id,pid:p.providerId,label:co(p.providerId).name+' · '+r.title,sub:prT(p)+' · '+p.status});
+    });
+  return out}
+function hasThread(e){return S.messages.some(function(m){return m.rfpId===e.rid&&m.providerId===e.pid})}
+function inbox(){
+  if(S.role==='provider'){return inbox0().replace('<p>Conversations on your RFPs</p>','<p>Requesters message you first. You can reply once they do.</p>')}
+  var el0=eligible(),h=inbox0();
+  var form=S.newMsg?'<form class="card stack f" id="newMsgForm" style="margin-bottom:16px"><h3>New message</h3><div><label for="nm-to">'+(S.role==='client'?'Provider who submitted a proposal':'Requester you submitted a proposal to')+'</label><select id="nm-to">'+(el0.length?el0.map(function(e){var v=e.rid+'|'+e.pid;return '<option value="'+v+'"'+(v===S.msgPre?' selected':'')+'>'+esc(e.label)+'</option>'}).join(''):'<option value="">No proposals yet</option>')+'</select></div><div><label for="nm-text">Message</label><textarea id="nm-text" placeholder="Write your message" required></textarea></div><div class="row"><button class="btn pri" type="submit"'+(el0.length?'':' disabled')+'>Send</button><button type="button" class="btn" data-act="cancelmsg">Cancel</button></div></form>':'';
+  h=h.replace('<p>Conversations on your RFPs</p></div></div>','<p>Conversations on your RFPs</p></div><button class="btn pri" data-act="newmsg">+ New message</button></div>'+form);
+  var fresh=el0.filter(function(e){return !hasThread(e)});
+  if(fresh.length)h+='<div class="card" style="margin-top:16px"><h3 style="margin-bottom:6px">'+(S.role==='client'?'Providers who submitted a proposal':'Requesters you have proposed to')+'</h3><div class="muted" style="margin-bottom:6px">No conversation started yet.</div><div class="list">'+fresh.map(function(e){return '<div class="item static"><div class="row" style="flex-wrap:nowrap;gap:12px"><span class="logo">'+esc((S.role==='client'?co(e.pid):co(S.rfps.find(function(r){return r.id===e.rid}).companyId)).name[0])+'</span><div><b>'+esc(e.label)+'</b><div class="muted">'+esc(e.sub)+'</div></div></div><button class="btn sm" data-act="startmsg" data-v="'+e.rid+'|'+e.pid+'">Message</button></div>'}).join('')+'</div></div>';
+  return h}
+
+function clientList(){
+  var rs=S.rfps.filter(function(r){return r.companyId===S.companyId});
+  return '<div class="pagehead"><div><h1>RFPs</h1><p>'+esc(co(S.companyId).name)+' · everyone on your team sees these</p></div><button class="btn pri" data-act="tab" data-v="new">+ New RFP</button></div>'+
+  '<div class="card rlist"><div class="rhead"><span>RFP</span><span>Status</span><span>Proposals</span><span class="rbud">Budget</span></div><div class="list">'+(rs.length?rs.map(function(r){var pc=S.proposals.filter(function(p){return p.rfpId===r.id}).length;
+   return '<div class="item rrow" data-act="open" data-v="'+r.id+'"><div class="rmain"><h3>'+esc(r.title)+'</h3><div class="muted">'+esc(r.category)+' · '+(r.vis==='open'?'Open to all providers':'Sent to '+r.invited.length+' provider'+(r.invited.length===1?'':'s'))+' · posted by '+esc(r.by)+'</div></div><div class="rcell"><span class="lbl">Status</span>'+pill(r.status)+'</div><div class="rcell"><span class="lbl">Proposals</span><span class="mono">'+pc+'</span></div><div class="rcell rbud"><span class="lbl">Budget</span><span class="mono">'+bud(r)+'</span></div></div>'}).join(''):'<div class="muted" style="padding:12px">No RFPs yet.</div>')+'</div></div>'}
+
+function newRfp(){
+  var pre=S.prefill||[];S.prefill=null;
+  var provs=S.companies.filter(function(c){return c.type==='provider'&&c.status==='approved'});
+  return '<div class="pagehead"><div><h1>New RFP</h1><p>Describe the work once. Providers respond in the platform.</p></div></div>'+
+  (needsReview(S.companyId)?'<div class="banner">New RFPs from your company are reviewed by the platform admin before providers see them.</div>':'')+
+  '<form class="card stack f" id="rfpForm"><div><label for="f-title">Title</label><input type="text" id="f-title" placeholder="e.g. Fractional CFO for Series B close" required></div>'+
+  '<div class="grid2"><div><label for="f-cat">Service category</label><select id="f-cat"><option>Fractional CFO</option><option>Bookkeeping</option><option>Tax</option><option>Audit readiness</option><option>Quality of earnings</option><option>ERP implementation</option><option>FP&amp;A</option></select></div>'+
+  '<div><label for="f-dead">Proposals due by</label><input type="date" id="f-dead" value="2027-01-31"></div></div>'+
+  '<div class="grid3"><div><label for="f-bt">Budget type</label>'+btSel('f-bt','total')+'</div><div><label for="f-min">Budget minimum (USD)</label><input type="number" id="f-min" value="5000" min="0"></div><div><label for="f-max">Budget maximum (USD)</label><input type="number" id="f-max" value="10000" min="0"></div></div>'+
+  '<div><label for="f-desc">What do you need done?</label><textarea id="f-desc" placeholder="Scope, timeline, systems you use, anything a provider should know."></textarea></div>'+
+  '<div><label for="f-file">Attachments</label><input type="file" id="f-file" multiple></div>'+
+  '<div><label>Who should receive it?</label><div class="row" style="align-items:stretch">'+
+  '<label class="choice"><input type="radio" name="vis" value="open"'+(pre.length?'':' checked')+'><span><b>Open</b><br><span class="muted">Visible to every approved provider.</span></span></label>'+
+  '<label class="choice"><input type="radio" name="vis" value="targeted"'+(pre.length?' checked':'')+'><span><b>Select providers</b><br><span class="muted">Only the providers you choose see it.</span></span></label></div>'+
+  '<div class="picker" id="provpick"'+(pre.length?'':' hidden')+'><input type="text" id="provsearch" placeholder="Search providers by name or service" aria-label="Search providers" autocomplete="off"><div class="picklist" id="picklist">'+provs.map(function(p){return '<label data-q="'+esc((p.name+' '+p.services.join(' ')+' '+p.blurb).toLowerCase())+'"><input type="checkbox" name="inv" value="'+p.id+'"'+(pre.indexOf(p.id)>-1?' checked':'')+'><span><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.services.join(' · '))+'</span></span></label>'}).join('')+'<div class="muted" id="pickempty" hidden style="padding:10px">No providers match your search.</div></div><div class="muted" id="pickcount" style="margin-top:6px">'+pre.length+' selected</div></div></div>'+
+  '<div class="row"><button type="submit" class="btn pri">Submit RFP</button><button type="button" class="btn" data-act="tab" data-v="rfps">Cancel</button></div></form>'}
+
+function clientRfp(){
+  var r=S.rfps.find(function(x){return x.id===S.rfpId});
+  var ps=S.proposals.filter(function(p){return p.rfpId===r.id});
+  var h='<button class="back" data-act="back">&larr; All RFPs</button><div class="pagehead"><div><h1>'+esc(r.title)+'</h1><p>'+esc(r.category)+' · due '+r.deadline+(r.edited?' · edited '+r.edited:'')+' · '+(r.vis==='open'?'Open to all providers':'Sent to '+r.invited.map(function(i){return co(i).name}).join(', '))+'</p></div>'+
+   '<div class="row">'+(['Pending review','Needs changes','Open','In review'].indexOf(r.status)>-1?'<button class="btn" data-act="editrfp">Edit RFP</button>':'')+(r.status==='Open'?'<button class="btn" data-act="setstatus" data-v="In review">Close submissions</button>':'')+(r.status!=='Closed'&&r.status!=='Pending review'?'<button class="btn bad" data-act="setstatus" data-v="Closed">Close RFP</button>':'')+'</div></div>'+
+   (r.status==='Pending review'?'<div class="banner" style="margin-top:12px">Waiting for admin approval. Providers cannot see this RFP until it is published.</div>':'')+(r.status==='Needs changes'?'<div class="banner" style="margin-top:12px">Admin note: '+esc(r.note||'')+'</div>':'')+pipe(r.status)+'<div class="card stack" style="margin-top:12px"><div class="row sb"><span class="mono">'+bud(r)+'</span><span class="muted">Posted by '+esc(r.by)+'</span></div><div>'+esc(r.desc)+'</div><div>'+files(r.files)+'</div></div>'+
+   '<h2 style="font:600 20px var(--disp);margin:20px 0 8px">Proposals ('+ps.length+')</h2>';
+  if(!ps.length)h+='<div class="card muted">No proposals yet.</div>';
+  else{h+='<div class="card plist"><div class="phead"><span>Provider</span><span>Price</span><span>Timeline</span><span>Status</span><span></span></div>'+ps.map(function(p){return '<div class="prop'+(S.thread===p.providerId?' on':'')+'"><div class="pinfo"><div class="pname"><button class="lnk nm" data-act="viewco" data-v="'+p.providerId+'">'+esc(co(p.providerId).name)+'</button>'+(S.thread===p.providerId?' <span class="pill good">Chatting</span>':'')+(p.edited?' <span class="pill warn">Edited '+p.edited+'</span>':'')+' '+matchPill(p.providerId,r.id,r.companyId)+'</div><div class="muted psum">'+esc(p.summary)+'</div>'+(p.status==='Declined'&&p.reason?'<div class="muted psum"><b>Your reason:</b> '+esc(p.reason)+'</div>':'')+'<div>'+files(p.files)+'</div></div><div class="pprice"><span class="lbl">Price</span><b class="mono">'+pr(p)+'</b></div><div class="pweeks"><span class="lbl">Timeline</span><span>'+p.weeks+' weeks</span></div><div class="pstat"><span class="lbl">Status</span>'+pill(p.status)+'</div><div class="acts">'+
+    '<button class="btn sm" data-act="thread" data-v="'+p.providerId+'">Chat</button>'+
+    (r.awarded?'<span></span><span></span><span></span>':p.status==='Declined'?'<span></span><span></span><button class="btn sm" data-act="reopen" data-v="'+p.id+'">Reopen</button>':(p.status==='Submitted'?'<button class="btn sm" data-act="short" data-v="'+p.id+'">Shortlist</button>':'<span></span>')+'<button class="btn sm bad" data-act="askdecline" data-v="'+p.id+'">Decline</button><button class="btn sm pri" data-act="award" data-v="'+p.id+'">Award</button>')+'</div></div>'}).join('')+'</div>'}
+  var wp=ps.find(function(p){return p.status==='Awarded'});
+  if(r.status==='Awarded'&&wp){var rvw=S.reviews.find(function(x){return x.rfpId===r.id}),wn=esc(co(wp.providerId).name);
+    h+=rvw?'<div class="card stack" style="margin-top:16px"><h3>Your review of '+wn+'</h3><div>'+stars(rvw.rating)+'</div><div class="prose">'+esc(rvw.text)+'</div></div>'
+    :'<form class="card stack f" id="reviewForm" style="margin-top:16px" data-p="'+wp.providerId+'" data-r="'+r.id+'"><h3>Review '+wn+'</h3><div class="muted">Your review appears on their profile and feeds their match score for other requesters.</div><div><label for="rv-rating">Rating</label><select id="rv-rating"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Very poor</option></select></div><div><label for="rv-text">Comment</label><textarea id="rv-text" rows="3" required placeholder="How was the work, communication and result?"></textarea></div><div class="row"><button class="btn pri" type="submit">Post review</button></div></form>'}
+  if(S.thread){h+=chatHead(co(S.thread),r)+chat(r.id,S.thread,'client')}
+  return h}
+
+/* ---------- provider ---------- */
+function browse(){
+  var rs=S.rfps.filter(function(r){return visibleTo(r,S.companyId)});
+  return '<div class="pagehead"><div><h1>RFPs</h1><p>Open RFPs and ones sent directly to '+esc(co(S.companyId).name)+'</p></div></div>'+
+  '<div class="card rlist"><div class="rhead"><span>RFP</span><span>Type</span><span>Your proposal</span><span class="rbud">Budget</span></div><div class="list">'+(rs.length?rs.map(function(r){var mine=S.proposals.some(function(p){return p.rfpId===r.id&&p.providerId===S.companyId});
+   return '<div class="item rrow" data-act="open" data-v="'+r.id+'"><div class="rmain"><h3>'+esc(r.title)+'</h3><div class="muted">'+esc(co(r.companyId).name)+' · '+esc(r.category)+' · due '+r.deadline+'</div></div><div class="rcell"><span class="lbl">Type</span>'+(r.vis==='targeted'?'<span class="pill warn">Invited</span>':'<span class="pill gray">Open</span>')+'</div><div class="rcell"><span class="lbl">Your proposal</span>'+(mine?'<span class="pill good">Proposal sent</span>':'<span class="muted">Not yet</span>')+'</div><div class="rcell rbud"><span class="lbl">Budget</span><span class="mono">'+bud(r)+'</span></div></div>'}).join(''):'<div class="muted" style="padding:12px">Nothing matches right now.</div>')+'</div></div>'}
+
+function provRfp(){
+  var r=S.rfps.find(function(x){return x.id===S.rfpId});
+  var mine=S.proposals.find(function(p){return p.rfpId===r.id&&p.providerId===S.companyId});
+  var h='<button class="back" data-act="back">&larr; All RFPs</button><div class="pagehead"><div><h1>'+esc(r.title)+'</h1><p><button class="lnk nm" data-act="viewco" data-v="'+r.companyId+'">'+esc(co(r.companyId).name)+'</button> · '+esc(r.category)+' · due '+r.deadline+(r.edited?' · RFP edited '+r.edited:'')+'</p></div>'+pill(r.status)+'</div>'+
+  '<div class="card stack"><div class="mono">'+bud(r)+'</div><div>'+esc(r.desc)+'</div><div>'+files(r.files)+'</div></div><h2 style="font:600 20px var(--disp);margin:20px 0 8px">Your proposal</h2>';
+  var canEdit=mine&&['Submitted','Shortlisted'].indexOf(mine.status)>-1&&(r.status==='Open'||r.status==='In review');
+  if(mine&&S.editProp&&canEdit)h+='<form class="card stack f" id="propEditForm"><div class="grid3"><div><label for="ep-price">Price (USD)</label><input type="number" id="ep-price" min="0" value="'+mine.price+'"></div><div><label for="ep-pt">Pricing basis</label>'+btSel('ep-pt',mine.pt)+'</div><div><label for="ep-weeks">Timeline (weeks)</label><input type="number" id="ep-weeks" min="1" value="'+mine.weeks+'"></div></div><div><label for="ep-sum">Approach and team</label><textarea id="ep-sum">'+esc(mine.summary)+'</textarea></div><div><label>Attachments</label>'+(mine.files.length?mine.files.map(function(f){return '<label class="chk"><input type="checkbox" name="keep" checked> '+esc(f)+'</label>'}).join(''):'<div class="muted">No attachments yet.</div>')+'<input type="file" id="ep-file" multiple style="margin-top:8px"></div><div class="muted">The requester is notified and every change is recorded in the audit log.</div><div class="row"><button class="btn pri" type="submit">Save changes</button><button type="button" class="btn" data-act="canceledit">Cancel</button></div></form>';
+  else if(mine)h+=(mine.status==='Declined'?'<div class="banner">The requester declined this proposal'+(mine.reason?': '+esc(mine.reason):'.')+'</div>':'')+'<div class="card stack"><div class="row sb"><b class="mono">'+pr(mine)+' · '+mine.weeks+' weeks</b><span class="row">'+(mine.edited?'<span class="pill warn">Edited '+mine.edited+'</span>':'')+pill(mine.status)+(canEdit?'<button class="btn sm" data-act="editprop">Edit proposal</button>':'')+'</span></div><div>'+esc(mine.summary)+'</div><div>'+files(mine.files)+'</div></div>';
+  else if(r.status==='Open')h+='<form class="card stack f" id="propForm"><div class="grid3"><div><label for="p-price">Price (USD)</label><input type="number" id="p-price" min="0" value="'+Math.round((r.min+r.max)/2)+'"></div><div><label for="p-pt">Pricing basis</label>'+btSel('p-pt',r.bt)+'</div><div><label for="p-weeks">Timeline (weeks)</label><input type="number" id="p-weeks" min="1" value="12"></div></div><div><label for="p-sum">Approach and team</label><textarea id="p-sum" placeholder="How you would do the work, who is on it, and what the client gets."></textarea></div><div><label for="p-file">Attachments</label><input type="file" id="p-file" multiple></div><div><button class="btn pri" type="submit">Submit proposal</button></div></form>';
+  else h+='<div class="card muted">This RFP is no longer accepting proposals.</div>';
+  h+=chatHead(co(r.companyId),r)+chat(r.id,S.companyId,'provider');return h}
+
+function provProps(){
+  var ps=S.proposals.filter(function(p){return p.providerId===S.companyId});
+  return '<div class="pagehead"><div><h1>Proposals</h1><p>Shared across everyone at '+esc(co(S.companyId).name)+'</p></div></div><div class="card"><div class="list">'+(ps.length?ps.map(function(p){var r=S.rfps.find(function(x){return x.id===p.rfpId});
+   return '<div class="item" data-act="open" data-v="'+r.id+'"><div><h3>'+esc(r.title)+'</h3><div class="muted">'+esc(co(r.companyId).name)+' · sent by '+esc(p.by)+'</div></div><div class="row">'+pill(p.status)+'<span class="mono">'+pr(p)+'</span></div></div>'}).join(''):'<div class="muted" style="padding:12px">No proposals yet.</div>')+'</div></div>'}
+
+/* ---------- shared: chat, team ---------- */
+function chat(rfpId,providerId,side){
+  var ms=S.messages.filter(function(m){return m.rfpId===rfpId&&m.providerId===providerId});
+  var locked=side==='provider'&&!ms.some(function(m){return m.from==='client'});
+  if(locked)return '<div class="chat"><div class="muted" style="padding:8px">No messages yet.</div></div><div class="banner" style="margin-top:8px;margin-bottom:0">You can reply once '+esc(co(S.rfps.find(function(x){return x.id===rfpId}).companyId).name)+' messages you first.</div>';
+  return '<div class="chat">'+(ms.length?ms.map(function(m){return '<div class="msg '+(m.from===side?'me':'')+'"><small>'+esc(m.name)+' · '+m.t+'</small>'+esc(m.text)+'</div>'}).join(''):'<div class="muted" style="padding:8px">No messages yet. Say hello.</div>')+'</div>'+
+  '<form class="chatbar" id="chatForm" data-r="'+rfpId+'" data-p="'+providerId+'" data-side="'+side+'"><input id="chatText" placeholder="Write a message" aria-label="Message"><button class="btn pri" type="submit">Send</button></form>'}
+
+/* ---------- company profiles ---------- */
+function logo(c,cls,src){var lg=src!==undefined?src:(PROFILE[c.id]||{}).logo;return '<span class="logo '+(cls||'')+'">'+(lg?'<img src="'+lg+'" alt="">':esc(c.name[0]))+'</span>'}
+/* ---------- match score ---------- */
+var STOP='about also this that with from have will your their they them what when where which more than into over such other every each been were does done need needs want looking work working team teams company companies provide provides provider providers help helps using used year years first'.split(' ');
+function kw(t){return String(t||'').toLowerCase().replace(/[^a-z0-9& ]+/g,' ').split(/\s+/).filter(function(w){return w.length>3&&STOP.indexOf(w)<0}).filter(function(w,i,a){return a.indexOf(w)===i})}
+function clamp(x){return Math.max(0,Math.min(1,x))}
+function revsOf(pid){return S.reviews.filter(function(r){return r.providerId===pid})}
+function refreshPP(){S.companies.forEach(function(c){if(c.type!=='provider')return;var rs=revsOf(c.id),q=PP[c.id]||(PP[c.id]={resp:48});q.n=rs.length;q.rating=rs.length?Math.round(rs.reduce(function(a,r){return a+r.rating},0)/rs.length*10)/10:0})}
+function stars(n){var r=Math.round(n);return '<span class="stars" aria-label="'+n+' out of 5">'+'\u2605'.repeat(r)+'\u2606'.repeat(5-r)+'</span>'}
+var WLBL={svc:'Service fit',desc:'Description relevance',rev:'Reviews and track record',resp:'Responsiveness',budget:'Budget fit',client:'Client fit',web:'Website and outside reviews'};
+function matchScore(pid,r,reqId){
+  var c=co(pid),pf=PROFILE[pid]||{},q=PP[pid]||{},rq=PROFILE[reqId]||{},W=S.weights,tags=c.services||[],P={};
+  var cat=String(r.category||'').toLowerCase(),sv=0,sn='No matching specialty listed';
+  if(cat&&tags.some(function(t){return t.toLowerCase()===cat})){sv=1;sn='Specializes in '+r.category}
+  else if(cat){var ck=kw(cat),hit=tags.filter(function(t){return kw(t).some(function(w){return ck.indexOf(w)>-1})});if(hit.length){sv=.55;sn='Related specialty: '+hit[0]}}
+  P.svc={r:sv,n:sn};
+  var rk=kw([r.title,r.desc,r.category].join(' ')),pk=kw([c.blurb,pf.about,pf.clients,tags.join(' ')].join(' ')),hits=rk.filter(function(w){return pk.indexOf(w)>-1});
+  P.desc={r:rk.length?clamp(hits.length/Math.min(rk.length,6)):0,n:hits.length?hits.length+' shared term'+(hits.length===1?'':'s')+' ('+hits.slice(0,3).join(', ')+')':'Little overlap with the RFP text'};
+  var n=q.n||0,avg=q.rating||0,sp=S.proposals.filter(function(p){return p.providerId===pid&&(p.status==='Awarded'||p.status==='Declined')}),won=sp.filter(function(p){return p.status==='Awarded'}).length,win=sp.length?won/sp.length:null;
+  var rs=n?clamp(((n*avg+12)/(n+3)-3)/2):.5,rv=win===null?rs:(n?.75*rs+.25*win:.5*rs+.5*win);
+  P.rev={r:rv,n:n?avg+' average from '+n+' review'+(n===1?'':'s')+(win!==null?', '+won+' of '+sp.length+' proposals won':''):'New provider, no reviews yet (neutral score)'};
+  var h=q.resp||72;P.resp={r:clamp(1-(h-12)/72),n:'Typically replies within '+hrs(h)};
+  var bmin=+pf.budgetMin||0,bmax=+pf.budgetMax||0,pbt=pf.budgetType||'total',rbt=r.bt||'total',conv=pbt===rbt?1:(rbt==='monthly'?1/6:6),bnote=pbt===rbt?'':' (converted assuming a 6-month engagement)';bmin=Math.round(bmin*conv);bmax=Math.round(bmax*conv);var bd=.5,bn='Pricing range not listed (neutral score)';
+  if(bmax&&r.max){if(r.min<=bmax&&r.max>=bmin){bd=1;bn='Budget fits their typical '+money(bmin)+' to '+money(bmax)+' '+unitOf(rbt)+bnote}else if(r.max>=bmin*.75&&r.min<=bmax*1.25){bd=.4;bn='Close to their typical '+money(bmin)+' to '+money(bmax)+' '+unitOf(rbt)+bnote}else{bd=0;bn='Outside their typical '+money(bmin)+' to '+money(bmax)+' '+unitOf(rbt)+bnote}}
+  else if(bmax)bn='No budget on this request yet (neutral score)';
+  P.budget={r:bd,n:bn};
+  var ck2=kw([rq.industry,rq.stage,rq.size].join(' ')),ph=kw([pf.clients,pf.about,c.blurb].join(' ')),ch=ck2.filter(function(w){return ph.indexOf(w)>-1});
+  P.client={r:!pf.clients?.4:(ch.length?1:.15),n:!pf.clients?'Clients served not listed (neutral score)':(ch.length?'Works with similar companies ('+ch.slice(0,2).join(', ')+')':'Few signs of similar clients')};
+  var wb=pf.web,wr=.5,wn='No website or outside reviews on file (neutral score)';
+  if(wb){var sk=kw(wb.text||''),sh=rk.filter(function(w){return sk.indexOf(w)>-1}),site=rk.length?clamp(sh.length/Math.min(rk.length,6)):0,en=0,es=0;(wb.ext||[]).forEach(function(x){en+=x.n;es+=x.rating*x.n});var er=en?clamp((((en*(es/en)+12)/(en+3))-3)/2):.5;
+    wr=(wb.text?.5*site:.25)+(en?.5*er:.25);wn=(wb.text?'Website mentions '+(sh.length?sh.slice(0,3).join(', '):'little related to this RFP'):'Website not reviewed')+(en?'; '+(es/en).toFixed(1)+' average across '+en+' outside reviews ('+wb.ext.map(function(x){return x.src}).join(', ')+')':'; no outside reviews')}
+  P.web={r:wr,n:wn};
+  var tot=0,sum=0,parts=Object.keys(WLBL).map(function(k){var w=+W[k]||0;tot+=w;sum+=P[k].r*w;return {k:k,label:WLBL[k],ratio:P[k].r,w:w,note:P[k].n}});
+  var score=tot?Math.round(sum/tot*100):0,capped=false;
+  parts.forEach(function(p){p.pts=tot?Math.round(p.ratio*p.w/tot*1000)/10:0;p.max=tot?Math.round(p.w/tot*1000)/10:0});
+  if(P.svc.r===0&&score>40){score=40;capped=true}
+  return {score:score,parts:parts,capped:capped,rfp:r};
+}
+function candidates(reqId){
+  var act=S.rfps.filter(function(r){return r.companyId===reqId&&['Pending review','Needs changes','Open','In review'].indexOf(r.status)>-1});
+  if(act.length)return act;
+  var pf=PROFILE[reqId]||{},tg=pf.tags||[''];
+  return tg.map(function(t){return {id:null,title:'Your profile',category:t,desc:[pf.lookingFor,pf.about].join(' '),min:0,max:0}});
+}
+function bestFor(pid,reqId){var best=null;candidates(reqId).forEach(function(r){var m=matchScore(pid,r,reqId);if(!best||m.score>best.score)best=m});return best}
+function matchPill(pid,rid,reqId){var sc=rid?matchScore(pid,S.rfps.find(function(x){return x.id===rid}),reqId||S.companyId).score:bestFor(pid,S.companyId).score;return '<span class="pill '+(sc>=70?'good':sc>=45?'warn':'gray')+' pmatch" role="button" tabindex="0" title="See why" data-act="why" data-v="'+pid+'"'+(rid?' data-p="'+rid+'"':'')+'>'+sc+'% match</span>'}
+function whyModal(){
+  var w=S.why,c=co(w.pid),req=S.companyId,m,r;
+  if(w.rid){r=S.rfps.find(function(x){return x.id===w.rid});m=matchScore(w.pid,r,r.companyId)}else m=bestFor(w.pid,req);
+  var others=w.rid?[]:candidates(req).filter(function(x){return x!==m.rfp&&x.id}).map(function(x){return [x.title,matchScore(w.pid,x,req).score]});
+  return '<div class="overlay"><div class="modal card stack why" role="dialog" aria-modal="true"><div class="row sb"><h3>Why '+esc(c.name)+' matches</h3><span class="mscore">'+m.score+'%</span></div>'+
+  '<div class="muted">Scored against: <b>'+esc(m.rfp.id?m.rfp.title:'your company profile')+'</b>'+(m.rfp.id?' · '+esc(m.rfp.category):'')+'</div>'+
+  m.parts.map(function(p){return '<div class="wrow"><div class="row sb"><span>'+p.label+'</span><span class="mono muted">'+p.pts+' / '+p.max+'</span></div><div class="meter"><span style="width:'+Math.round(p.ratio*100)+'%"></span></div><div class="muted">'+esc(p.note)+'</div></div>'}).join('')+
+  (m.capped?'<div class="banner">Capped at 40%: this provider lists no matching specialty.</div>':'')+
+  (others.length?'<div class="muted">Other open RFPs: '+others.map(function(o){return esc(o[0])+' '+o[1]+'%'}).join(' · ')+'</div>':'')+
+  '<div class="muted">Scores are estimates from profiles, websites, outside reviews and past proposals. '+(S.role==='admin'?'':'')+'</div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="closewhy">Close</button></div></div></div>'}
+function webCard(id){var pf=PROFILE[id]||{},w=pf.web,site=pf.site&&pf.site!=='-'&&pf.site!=='Website'?pf.site:'';
+  return '<div class="card stack"><div class="row sb"><h3>Web presence</h3><span class="muted">'+(w?'Synced '+esc(w.synced)+' · sample data':'')+'</span></div>'+(site?'<div><span class="muted">Website</span> <b>'+esc(site)+'</b></div>':'<div class="muted">No website listed.</div>')+
+  (w&&w.ext&&w.ext.length?'<div class="web-ext">'+w.ext.map(function(x){return '<div class="card web-chip"><b>'+x.rating.toFixed(1)+'</b> '+stars(x.rating)+'<div class="muted">'+esc(x.src)+' · '+x.n+' reviews</div></div>'}).join('')+'</div>':'<div class="muted">No outside reviews on file.</div>')+
+  '<div class="muted">The match score reads the provider\'s website and reviews on sites like Clutch, Google and G2. In this prototype that data is sample content. A live version would pull it from the web on a schedule.</div></div>'}
+function reviewsCard(id){var rs=revsOf(id),q=PP[id]||{};return '<div class="card stack"><div class="row sb"><h3>Reviews ('+rs.length+')</h3>'+(rs.length?'<span class="row" style="gap:8px">'+stars(q.rating)+'<b>'+q.rating+'</b></span>':'')+'</div>'+(rs.length?rs.slice().reverse().map(function(r){return '<div class="review"><div class="row sb"><span>'+stars(r.rating)+'</span><span class="muted">'+esc(r.date)+'</span></div><div class="prose">'+esc(r.text)+'</div><div class="muted">'+esc(r.by)+', '+esc(r.company)+'</div></div>'}).join(''):'<div class="muted">No reviews yet. Requesters can review a provider after awarding them an RFP.</div>')+'</div>'}
+function weightsCard(){return '<form class="card stack f" id="weightsForm" style="margin-top:16px"><h3>Match score weights</h3><div class="muted">How much each signal counts toward the match percentage. Weights are scaled to add up to 100, so only the ratios matter.</div><div class="grid3">'+Object.keys(WLBL).map(function(k){return '<div><label for="w-'+k+'">'+WLBL[k]+'</label><input type="number" min="0" max="100" id="w-'+k+'" value="'+S.weights[k]+'"></div>'}).join('')+'</div><div class="row"><button class="btn pri" type="submit">Save weights</button><button type="button" class="btn" data-act="resetw">Reset to defaults</button></div></form>'}
+function unitOf(t){return t==='monthly'?'per month':'total'}
+function bud(r){return money(r.min)+' – '+money(r.max)+'<span class="unit">'+unitOf(r.bt)+'</span>'}
+function budT(r){return money(r.min)+' – '+money(r.max)+' '+unitOf(r.bt)}
+function pr(p){return money(p.price)+'<span class="unit">'+unitOf(p.pt)+'</span>'}
+function prT(p){return money(p.price)+' '+unitOf(p.pt)}
+function btSel(id,v){return '<select id="'+id+'"><option value="total"'+(v!=='monthly'?' selected':'')+'>Total (one-time)</option><option value="monthly"'+(v==='monthly'?' selected':'')+'>Per month (recurring)</option></select>'}
+function chatHead(c,r){return '<div class="chathead">'+logo(c,'round')+'<div><div class="ct">Conversation with '+esc(c.name)+'</div><div class="muted">About: '+esc(r.title)+'</div></div></div>'}
+function pv(x){return x&&x!=='-'?x:''}
+function ptags(c){return c.type==='provider'?(c.services||[]):((PROFILE[c.id]||{}).tags||[])}
+function profPct(c){var p=PROFILE[c.id]||{},f=[c.blurb,p.about,ptags(c).length?'y':'',pv(p.industry),pv(p.size),pv(p.loc),pv(p.site)].concat(c.type==='provider'?[p.rate,p.certs,p.clients,p.budgetMax]:[p.stage,p.lookingFor]);return Math.round(f.filter(Boolean).length/f.length*100)}
+function fact(k,v){return '<div><div class="k">'+k+'</div><div>'+(v?esc(v):'<span class="muted">Not added yet</span>')+'</div></div>'}
+function coProfile(id){
+  var c=co(id);if(!c)return '<div class="card">Company not found.</div>';
+  var pf=PROFILE[id]||{},isP=c.type==='provider',us=S.users.filter(function(u){return u.companyId===id}),q=PP[id]||{};
+  var mine=S.role!=='admin'&&S.companyId===id,canEdit=mine||S.role==='admin';
+  var stats=isP?[['Rating',q.rating?q.rating+' / 5':'New'],['Avg. response',hrs(q.resp)],['Proposals sent',S.proposals.filter(function(p){return p.providerId===id}).length],['Projects won',S.proposals.filter(function(p){return p.providerId===id&&p.status==='Awarded'}).length]]
+   :[['RFPs posted',S.rfps.filter(function(r){return r.companyId===id}).length],['Awarded',S.rfps.filter(function(r){return r.companyId===id&&r.status==='Awarded'}).length],['Team members',us.length],['On platform since',pv(pf.since)||'-']];
+  var act=(S.role==='client'&&isP?'<button class="btn pri" data-act="reqprov" data-v="'+id+'">Request proposal</button>':'')+(canEdit?'<button class="btn" data-act="editco" data-v="'+id+'">Edit profile</button>':'');
+  return '<button class="back" data-act="closeco">&larr; Back</button>'+
+  '<div class="card cohead">'+logo(c,'big')+'<div class="cotitle"><div class="row" style="gap:10px"><h1>'+esc(c.name)+'</h1>'+pill(isP?'Provider':'Requester')+(S.role==='client'&&isP?matchPill(id):'')+(c.status!=='approved'?pill(c.status):'')+'</div><div class="muted">'+(esc(c.blurb)||'No tagline yet')+'</div></div><div class="row">'+act+'</div></div>'+
+  '<div class="tiles">'+stats.map(function(t){return '<div class="card tile"><div class="k">'+t[0]+'</div><div class="n">'+esc(String(t[1]))+'</div></div>'}).join('')+'</div>'+
+  '<div class="coGrid"><div class="stack">'+
+  '<div class="card stack"><h3>About</h3><div class="prose">'+(pv(pf.about)?esc(pf.about):'<span class="muted">No description yet.</span>')+'</div></div>'+
+  '<div class="card stack"><h3>'+(isP?'Specialties':'Services we typically need')+'</h3><div class="tagrow">'+(ptags(c).length?ptags(c).map(function(x){return '<span class="pill gray">'+esc(x)+'</span>'}).join(''):'<span class="muted">Not added yet</span>')+'</div>'+
+  (isP?'':'<h3 style="margin-top:6px">What we are looking for</h3><div class="prose">'+(pv(pf.lookingFor)?esc(pf.lookingFor):'<span class="muted">Not added yet</span>')+'</div>')+'</div>'+
+  (isP?webCard(id):'')+(isP?reviewsCard(id):'')+'<div class="card stack"><h3>Team ('+us.length+')</h3>'+(us.length?'<div class="teamgrid">'+us.map(function(u){return '<div class="row" style="flex-wrap:nowrap;gap:12px">'+avatar(u,44)+'<div style="min-width:0"><b>'+esc(u.name)+'</b><div class="muted">'+esc(TITLES[u.id]||u.role)+'</div></div></div>'}).join('')+'</div>':'<div class="muted">No team members yet.</div>')+'</div></div>'+
+  '<aside class="card stack"><h3>Details</h3><div class="facts one">'+[fact('Industry',pv(pf.industry)),fact('Company size',pv(pf.size)),fact('Location',pv(pf.loc)),fact('Website',pv(pf.site))].concat(isP?[fact('Clients served',pv(pf.clients)),fact('Pricing',pv(pf.rate)),fact('Typical engagement',pf.budgetMax?money(pf.budgetMin||0)+' to '+money(pf.budgetMax)+' '+unitOf(pf.budgetType):''),fact('Credentials',pv(pf.certs))]:[fact('Stage',pv(pf.stage))]).join('')+'</div></aside></div>'}
+
+function profileEdit(){
+  var id=S.role==='admin'?S.editCo:S.companyId,c=co(id);if(!c)return '<div class="card">Company not found.</div>';
+  var pf=PROFILE[id]||{},isP=c.type==='provider',pct=profPct(c);
+  var T=function(i,l,v,ph,req){return '<div><label for="'+i+'">'+l+'</label><input type="text" id="'+i+'" value="'+esc(v||'')+'" placeholder="'+(ph||'')+'"'+(req?' required':'')+'></div>'};
+  return (S.role==='admin'?'<button class="back" data-act="tab" data-v="companies">&larr; Companies</button>':'')+
+  '<div class="pagehead"><div><h1>Company profile</h1><p>'+(isP?'This is what requesters see when they look at '+esc(c.name)+'.':'This is what providers see before they respond to your RFPs.')+'</p></div><button class="btn" data-act="viewco" data-v="'+id+'">Preview</button></div>'+
+  '<div class="card stack" style="margin-bottom:16px"><div class="row sb"><b>Profile completeness</b><span class="mono">'+pct+'%</span></div><div class="meter"><span style="width:'+pct+'%"></span></div><div class="muted">'+(pct<100?'A complete profile gets '+(isP?'more invitations and a better match score.':'better, faster proposals.'):'Your profile is complete.')+'</div></div>'+
+  '<form class="card stack f" id="profileForm" data-id="'+id+'">'+
+  '<div><label>Logo</label><div class="logoedit"><span id="logoPrev">'+logo(c,'big',S.logoDraft)+'</span><div class="stack" style="gap:8px"><div class="row"><label class="btn sm filebtn" for="pf-logo">Upload logo</label><input type="file" id="pf-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button type="button" class="btn sm" data-act="rmlogo">Remove</button></div><div class="muted">PNG, JPG, SVG or WebP, up to 1 MB. Square images look best.</div></div></div></div>'+
+  T('pf-tagline','Tagline',c.blurb,'One line that describes the company',true)+
+  '<div><label for="pf-about">About</label><textarea id="pf-about" rows="5" placeholder="'+(isP?'Who you are, how you work, and what makes you different':'What the company does and where it is today')+'">'+esc(pv(pf.about))+'</textarea></div>'+
+  T('pf-tags',isP?'Specialties':'Services we typically need',ptags(c).join(', '),'Separate with commas, e.g. Fractional CFO, FP&amp;A',isP)+
+  (isP?'':'<div><label for="pf-looking">What we are looking for</label><textarea id="pf-looking" rows="3" placeholder="What a great partner looks like for you">'+esc(pv(pf.lookingFor))+'</textarea></div>')+
+  '<div class="grid2">'+T('pf-industry','Industry',pv(pf.industry))+T('pf-size','Company size',pv(pf.size),'e.g. 40 people')+T('pf-loc','Location',pv(pf.loc),'City, State')+T('pf-site','Website',pv(pf.site),'example.com')+'</div>'+
+  (isP?'<div class="grid2">'+T('pf-clients','Clients served',pv(pf.clients),'Who you work with best')+T('pf-rate','Pricing',pv(pf.rate),'e.g. From $5,000 per month')+'</div><div class="grid3"><div><label for="pf-bt">Typical engagement basis</label>'+btSel('pf-bt',pf.budgetType)+'</div><div><label for="pf-bmin">Typical engagement, minimum ($)</label><input type="number" min="0" id="pf-bmin" value="'+(pf.budgetMin||'')+'" placeholder="5000"></div><div><label for="pf-bmax">Typical engagement, maximum ($)</label><input type="number" min="0" id="pf-bmax" value="'+(pf.budgetMax||'')+'" placeholder="30000"></div></div>'+T('pf-certs','Credentials',pv(pf.certs),'Certifications, partnerships, memberships')
+   :T('pf-stage','Stage',pv(pf.stage),'e.g. Series B, bootstrapped'))+
+  '<div class="row"><button class="btn pri" type="submit">Save profile</button><button type="button" class="btn" data-act="viewco" data-v="'+id+'">Cancel</button></div></form>'}
+
+function team(){
+  var c=co(S.companyId),us=S.users.filter(function(u){return u.companyId===c.id});
+  return '<div class="pagehead"><div><h1>Settings</h1><p>'+esc(c.name)+' · '+esc(c.blurb)+'</p></div></div>'+
+  '<div class="card stack"><div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>'+us.map(function(u){return '<tr><td>'+esc(u.name)+'</td><td class="muted">'+esc(u.email)+'</td><td>'+pill(u.role)+'</td><td>'+(u.role==='Owner'?'':'<button class="btn sm bad" data-act="rmuser" data-v="'+u.id+'">Remove</button>')+'</td></tr>'}).join('')+'</tbody></table></div>'+
+  '<form class="row f" id="userForm"><input type="text" id="u-name" placeholder="Name" aria-label="Name" required style="max-width:200px"><input type="email" id="u-email" placeholder="Email" aria-label="Email" required style="max-width:240px"><button class="btn pri" type="submit">Invite teammate</button></form>'+
+  '<div class="muted">Teammates see all of the company\'s RFPs, proposals and chats, and get its notifications. Owners manage the team.</div></div>'}
+
+/* ---------- admin ---------- */
+function overview(){
+  var open=S.rfps.filter(function(r){return r.status==='Open'||r.status==='In review'}).length;
+  return '<div class="pagehead"><div><h1>Dashboard</h1><p>Everything moving through the platform</p></div></div><div class="tiles three">'+
+  [['Requesters',S.companies.filter(function(c){return c.type==='client'&&c.status==='approved'}).length,'companies'],['Providers',S.companies.filter(function(c){return c.type==='provider'&&c.status==='approved'}).length,'companies'],['Live RFPs',open,'allrfps'],['Proposals',S.proposals.length,'aprops'],['Awarded',S.rfps.filter(function(r){return r.status==='Awarded'}).length,'allrfps'],['Awaiting you',S.companies.filter(function(c){return c.status==='pending'}).length+S.rfps.filter(function(r){return r.status==='Pending review'}).length,'approvals']].map(function(t){return stat(t[0],t[1],'&nbsp;',t[2])}).join('')+'</div>'+
+  '<div class="card"><h3 style="margin-bottom:6px">Pipeline</h3>'+STAGES.map(function(s){var n=S.rfps.filter(function(r){return r.status===s}).length;return '<div class="row sb" style="padding:6px 0;border-top:1px solid var(--line)"><span>'+s+'</span><b class="mono">'+n+'</b></div>'}).join('')+'</div>'}
+
+function approvals(){
+  var cs=S.companies.filter(function(c){return c.status==='pending'}),rs=S.rfps.filter(function(r){return r.status==='Pending review'});
+  return '<div class="pagehead"><div><h1>Approvals</h1><p>New companies and RFPs waiting for your review</p></div></div>'+
+  '<div class="card" style="margin-bottom:16px"><h3>Companies</h3><div class="list">'+(cs.length?cs.map(function(c){return '<div class="item static"><div><b>'+esc(c.name)+'</b> '+pill(c.type)+'<div class="muted">'+esc(c.blurb)+'</div></div><div class="row"><button class="btn sm pri" data-act="appco" data-v="'+c.id+'">Approve</button><button class="btn sm bad" data-act="rejco" data-v="'+c.id+'">Reject</button></div></div>'}).join(''):'<div class="muted" style="padding:10px 0">All clear.</div>')+'</div></div>'+
+  '<div class="card"><h3>RFPs</h3><div class="list">'+(rs.length?rs.map(function(r){return '<div class="item" data-act="adminrfp" data-v="'+r.id+'"><div><b>'+esc(r.title)+'</b> <span class="muted">· Review details &rarr;</span><div class="muted">'+esc(co(r.companyId).name)+' · '+(r.vis==='open'?'Open to all':'Sent to '+r.invited.map(function(i){return co(i).name}).join(', '))+' · '+bud(r)+'</div><div class="muted">'+esc(r.desc)+'</div></div><div class="row"><button class="btn sm pri" data-act="apprfp" data-v="'+r.id+'">Publish</button><button class="btn sm bad" data-act="rejrfp" data-v="'+r.id+'">Return</button></div></div>'}).join(''):'<div class="muted" style="padding:10px 0">All clear.</div>')+'</div></div>'}
+
+
+function adminRfp(){
+  var r=S.rfps.find(function(x){return x.id===S.adminRfp}),c=co(r.companyId),pf=PROFILE[c.id]||{},us=S.users.filter(function(u){return u.companyId===c.id});
+  var rv=S.review[r.id]||(S.review[r.id]={checks:{},notes:''});
+  var posted=S.rfps.filter(function(x){return x.companyId===c.id}).length,won=S.rfps.filter(function(x){return x.companyId===c.id&&x.status==='Awarded'}).length;
+  var ps=S.proposals.filter(function(p){return p.rfpId===r.id}),pend=r.status==='Pending review';
+  var reach=r.vis==='open'?'<div>Open to all '+S.companies.filter(function(x){return x.type==='provider'&&x.status==='approved'}).length+' approved providers.</div>':r.invited.map(function(i){var p=co(i);return '<div class="row" style="gap:8px"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.services.join(' · '))+'</span></div>'}).join('');
+  var facts=[['Category',r.category],['Budget',budT(r)],['Proposals due',r.deadline],['Submitted',r.created],['Posted by',r.by],['Reach',r.vis==='open'?'Open':'Selected providers']];
+  var h='<button class="back" data-act="aback">&larr; Back</button><div class="pagehead"><div><h1>'+esc(r.title)+'</h1><p>From '+esc(c.name)+'</p></div>'+pill(r.status)+'</div>'+pipe(r.status==='Needs changes'?'Pending review':r.status)+'<div class="split" style="margin-top:16px"><div class="stack">'+
+  '<div class="card stack"><div class="facts">'+facts.map(function(f){return '<div><div class="k">'+f[0]+'</div><div>'+esc(f[1])+'</div></div>'}).join('')+'</div><div><div class="k">Scope</div><div>'+esc(r.desc)+'</div></div><div><div class="k">Attachments</div>'+(r.files.length?files(r.files):'<span class="muted">None</span>')+'</div></div>'+
+  '<div class="card stack"><h3>Who receives it</h3>'+reach+'</div>'+
+  history(r.id)+(ps.length?'<div class="card stack"><h3>Proposals ('+ps.length+')</h3>'+ps.map(function(p){return '<div class="row sb"><span><b>'+esc(co(p.providerId).name)+'</b> <span class="muted">'+pr(p)+' · '+p.weeks+' wks</span></span>'+'<span class="row">'+pill(p.status)+'<button class="btn sm bad" data-act="askdelprop" data-v="'+p.id+'">Remove</button></span></div>'}).join('')+'<div><button class="btn sm" data-act="tab" data-v="addprop">+ Add proposal</button></div></div>':'<div class="card stack"><h3>Proposals</h3><div class="muted">None yet.</div><div><button class="btn sm" data-act="tab" data-v="addprop">+ Add proposal</button></div></div>')+
+  '</div><div class="stack">'+
+  '<div class="card stack"><div class="row sb"><h3>'+esc(c.name)+'</h3><span class="row">'+pill(c.status)+'<button class="btn sm" data-act="viewco" data-v="'+c.id+'">View profile</button></span></div><div class="muted">'+esc(c.blurb)+'</div><div class="facts one">'+[['Industry',pf.industry],['Size',pf.size],['Location',pf.loc],['Website',pf.site],['On platform since',pf.since],['Track record',posted+' RFP'+(posted===1?'':'s')+' posted · '+won+' awarded']].map(function(f){return '<div><div class="k">'+f[0]+'</div><div>'+esc(f[1]||'-')+'</div></div>'}).join('')+'</div>'+
+  '<div><div class="k" style="margin-bottom:8px">Team ('+us.length+')</div><div class="stack" style="gap:10px">'+us.map(function(u){return '<div class="row" style="flex-wrap:nowrap;gap:12px">'+avatar(u,44)+'<div style="min-width:0"><b>'+esc(u.name)+'</b>'+(u.name===r.by?' <span class="pill">Submitted this</span>':'')+'<div class="muted">'+esc(TITLES[u.id]||u.role)+' · '+esc(u.email)+'</div></div></div>'}).join('')+'</div></div></div>'+
+  '<div class="card stack"><h3>Review</h3>'+CHECKS.map(function(k,i){return '<label class="chk"><input type="checkbox" data-chk="'+i+'" '+(rv.checks[i]?'checked':'')+'> '+k+'</label>'}).join('')+
+  '<div class="f"><label for="rv-notes">Internal notes <span class="muted">(only admins see these)</span></label><textarea id="rv-notes">'+esc(rv.notes)+'</textarea></div>'+
+  (pend?'<div class="f"><label for="rv-msg">Message to requester <span class="muted">(sent if you return it)</span></label><textarea id="rv-msg" placeholder="What should they change?"></textarea></div><div class="row"><button class="btn pri" data-act="apprfp" data-v="'+r.id+'">Publish RFP</button><button class="btn bad" data-act="rejrfp" data-v="'+r.id+'">Return for changes</button></div>':'<div class="muted">This RFP is already '+esc(r.status.toLowerCase())+'.</div>')+'<div style="border-top:1px solid var(--line);padding-top:12px"><button class="btn sm bad" data-act="askdelrfp" data-v="'+r.id+'">Remove RFP</button></div></div>'+
+  '</div></div>';
+  return h}
+
+
+function ask(act,v){
+  var c;
+  if(act==='delco'){c=co(v);var us=S.users.filter(function(u){return u.companyId===v}).length,rs=S.rfps.filter(function(r){return r.companyId===v}).length,ps=S.proposals.filter(function(p){return p.providerId===v}).length;
+    S.confirm={act:act,v:v,title:'Remove '+c.name+'?',body:'This also removes '+us+' user'+(us===1?'':'s')+(c.type==='client'?', '+rs+' RFP'+(rs===1?'':'s')+' and every proposal on them':' and '+ps+' proposal'+(ps===1?'':'s'))+'. It cannot be undone, but the audit log keeps a record.',label:'Remove company'}}
+  else if(act==='delprop'){var p=S.proposals.find(function(x){return x.id===v}),r=S.rfps.find(function(x){return x.id===p.rfpId});S.confirm={act:act,v:v,title:'Remove this proposal?',body:co(p.providerId).name+' on "'+r.title+'" ('+prT(p)+'). The provider will be notified.',label:'Remove proposal'}}
+  else if(act==='deluser'){var du=S.users.find(function(x){return x.id===v}),dc=co(du.companyId),owners=S.users.filter(function(x){return x.companyId===dc.id&&x.role==='Owner'}).length;
+    S.confirm={act:act,v:v,title:'Remove '+du.name+'?',body:du.name+' ('+du.email+') will lose access to '+dc.name+'.'+(du.role==='Owner'&&owners===1?' They are the only owner, so the company will have no owner until you add one.':'')+' The audit log keeps a record.',label:'Remove user'}}
+  else if(act==='delrfp'){var r2=S.rfps.find(function(x){return x.id===v}),n=S.proposals.filter(function(p){return p.rfpId===v}).length;S.confirm={act:act,v:v,title:'Remove "'+r2.title+'"?',body:'This also removes '+n+' proposal'+(n===1?'':'s')+' and the chats on it. The requester and responding providers will be notified.',label:'Remove RFP'}}}
+function doConfirm(){
+  var c=S.confirm;S.confirm=null;if(!c)return;
+  if(c.act==='delco'){var co0=co(c.v),uids=S.users.filter(function(u){return u.companyId===c.v}).length,rids=S.rfps.filter(function(r){return r.companyId===c.v}).map(function(r){return r.id});
+    var np=S.proposals.filter(function(p){return p.providerId===c.v||rids.indexOf(p.rfpId)>-1}).length;
+    S.proposals=S.proposals.filter(function(p){return p.providerId!==c.v&&rids.indexOf(p.rfpId)<0});S.reviews=S.reviews.filter(function(r){return r.providerId!==c.v&&rids.indexOf(r.rfpId)<0});refreshPP();
+    S.messages=S.messages.filter(function(m){return m.providerId!==c.v&&rids.indexOf(m.rfpId)<0});
+    S.rfps=S.rfps.filter(function(r){return rids.indexOf(r.id)<0});S.rfps.forEach(function(r){r.invited=r.invited.filter(function(i){return i!==c.v})});
+    S.users=S.users.filter(function(u){return u.companyId!==c.v});S.companies=S.companies.filter(function(x){return x.id!==c.v});
+    log('Removed company','Company',c.v,co0.name,[],'Also removed '+uids+' user(s), '+rids.length+' RFP(s), '+np+' proposal(s)');
+    if(S.companyId===c.v){var f=S.companies.find(function(x){return x.type===S.role&&x.status==='approved'});if(f)S.companyId=f.id}
+    toast(co0.name+' removed')}
+  else if(c.act==='deluser'){var du=S.users.find(function(x){return x.id===c.v});if(du){log('Removed user','User',null,du.name+' ('+co(du.companyId).name+')',[],du.email+', '+du.role);notify(du.companyId,du.name+' was removed from your team by the platform admin.');S.users=S.users.filter(function(x){return x.id!==c.v});toast(du.name+' removed')}}
+  else if(c.act==='delprop'){var p=S.proposals.find(function(x){return x.id===c.v}),r=S.rfps.find(function(x){return x.id===p.rfpId});
+    log('Removed proposal','Proposal',r.id,co(p.providerId).name+' on '+r.title,[{f:'Price',from:prT(p),to:'removed'}]);
+    notify(p.providerId,'Your proposal on "'+r.title+'" was removed by the platform admin.');S.proposals=S.proposals.filter(function(x){return x.id!==c.v});toast('Proposal removed')}
+  else if(c.act==='delrfp'){var r=S.rfps.find(function(x){return x.id===c.v}),ps=S.proposals.filter(function(p){return p.rfpId===r.id});
+    log('Removed RFP','RFP',r.id,r.title,[],'Also removed '+ps.length+' proposal(s)');
+    notify(r.companyId,'"'+r.title+'" was removed by the platform admin.');ps.forEach(function(p){notify(p.providerId,'"'+r.title+'" was removed by the platform admin.')});
+    S.proposals=S.proposals.filter(function(p){return p.rfpId!==r.id});S.messages=S.messages.filter(function(m){return m.rfpId!==r.id});S.rfps=S.rfps.filter(function(x){return x.id!==r.id});S.adminRfp=null;toast('RFP removed')}}
+
+function adminUsers(){
+  var cs=S.companies.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+  var q=(S.userQ||'').toLowerCase(),list=S.users.filter(function(u){return !q||(u.name+' '+u.email+' '+co(u.companyId).name).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return co(a.companyId).name.localeCompare(co(b.companyId).name)||a.name.localeCompare(b.name)});
+  return '<div class="pagehead"><div><h1>Users</h1><p>Everyone with access, across all companies</p></div></div>'+
+  '<form class="card stack f" id="adminUserForm"><h3 style="font:600 16px var(--sans)">Add a user</h3><div class="grid4"><div><label for="au-name">Name</label><input type="text" id="au-name" required></div><div><label for="au-email">Email</label><input type="email" id="au-email" required></div><div><label for="au-co">Company</label><select id="au-co">'+cs.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+' ('+(c.type==='client'?'requester':'provider')+')</option>'}).join('')+'</select></div><div><label for="au-role">Role</label><select id="au-role"><option>Member</option><option>Owner</option></select></div></div><div class="row"><button class="btn pri" type="submit">Add user</button></div></form>'+
+  '<div class="card tablewrap" style="margin-top:16px"><div class="row" style="padding:12px 16px"><input type="text" id="au-q" placeholder="Search users or companies" value="'+esc(S.userQ||'')+'" style="max-width:320px"><span class="muted">'+list.length+' user'+(list.length===1?'':'s')+'</span></div><table><thead><tr><th>Name</th><th>Email</th><th>Company</th><th>Role</th><th></th></tr></thead><tbody>'+(list.length?list.map(function(u){var c=co(u.companyId);return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.email)+'</td><td><button class="lnk nm" data-act="viewco" data-v="'+c.id+'">'+esc(c.name)+'</button> <span class="muted">'+(c.type==='client'?'Requester':'Provider')+'</span></td><td>'+pill(u.role==='Owner'?'Owner':'Member')+'</td><td><button class="btn sm bad" data-act="askdeluser" data-v="'+u.id+'">Remove</button></td></tr>'}).join(''):'<tr><td colspan="5" class="muted">No users match.</td></tr>')+'</tbody></table></div>'}
+function addCompany(){
+  return '<button class="back" data-act="tab" data-v="companies">&larr; Companies</button><div class="pagehead"><div><h1>Add company</h1><p>Create a requester or provider account yourself</p></div></div>'+
+  '<form class="card stack f" id="addCoForm"><div class="grid2"><div><label for="ac-type">Type</label><select id="ac-type"><option value="client">Requester</option><option value="provider">Provider</option></select></div><div><label for="ac-name">Company name</label><input type="text" id="ac-name" required></div></div>'+
+  '<div><label for="ac-blurb">Short description</label><input type="text" id="ac-blurb" placeholder="What the company does"></div>'+
+  '<div><label for="ac-serv">Services <span class="muted">(providers only, comma separated)</span></label><input type="text" id="ac-serv" placeholder="Bookkeeping, Tax"></div>'+
+  '<div class="grid2"><div><label for="ac-owner">Owner name</label><input type="text" id="ac-owner" required></div><div><label for="ac-email">Owner email</label><input type="email" id="ac-email" required></div></div>'+
+  '<div class="muted">The company is approved right away. In the real product the owner gets an email invite to set a password.</div><div class="row"><button class="btn pri" type="submit">Add company</button><button type="button" class="btn" data-act="tab" data-v="companies">Cancel</button></div></form>'}
+
+function adminProps(){
+  return '<div class="pagehead"><div><h1>Proposals</h1><p>Every proposal on the platform</p></div><button class="btn pri" data-act="tab" data-v="addprop">+ Add proposal</button></div><div class="card tablewrap"><table><thead><tr><th>Provider</th><th>RFP</th><th>Price</th><th>Weeks</th><th>Status</th><th></th></tr></thead><tbody>'+(S.proposals.length?S.proposals.map(function(p){var r=S.rfps.find(function(x){return x.id===p.rfpId});
+    return '<tr><td><b>'+esc(co(p.providerId).name)+'</b>'+(p.edited?' <span class="pill warn">Edited '+p.edited+'</span>':'')+'<div class="muted">'+esc(p.by)+'</div></td><td><a href="#" class="lnk" data-act="adminrfp" data-v="'+r.id+'">'+esc(r.title)+'</a><div class="muted">'+esc(co(r.companyId).name)+'</div></td><td class="mono">'+pr(p)+'</td><td class="mono">'+p.weeks+'</td><td>'+pill(p.status)+'</td><td><button class="btn sm bad" data-act="askdelprop" data-v="'+p.id+'">Remove</button></td></tr>'}).join(''):'<tr><td colspan="6" class="muted">No proposals.</td></tr>')+'</tbody></table></div>'}
+
+function addProp(){
+  var rs=S.rfps.filter(function(r){return r.status==='Open'||r.status==='In review'}),ps=S.companies.filter(function(c){return c.type==='provider'&&c.status==='approved'});
+  return '<button class="back" data-act="tab" data-v="aprops">&larr; Proposals</button><div class="pagehead"><div><h1>Add proposal</h1><p>Submit a proposal on behalf of a provider</p></div></div>'+
+  '<form class="card stack f" id="addPropForm"><div class="grid2"><div><label for="ap-rfp">RFP</label><select id="ap-rfp">'+rs.map(function(r){return '<option value="'+r.id+'">'+esc(r.title)+' ('+esc(co(r.companyId).name)+')</option>'}).join('')+'</select></div><div><label for="ap-prov">Provider</label><select id="ap-prov">'+ps.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join('')+'</select></div></div>'+
+  '<div class="grid3"><div><label for="ap-price">Price (USD)</label><input type="number" id="ap-price" min="0" value="10000"></div><div><label for="ap-pt">Pricing basis</label>'+btSel('ap-pt','total')+'</div><div><label for="ap-weeks">Timeline (weeks)</label><input type="number" id="ap-weeks" min="1" value="12"></div></div>'+
+  '<div><label for="ap-sum">Approach and team</label><textarea id="ap-sum"></textarea></div><div><label for="ap-file">Attachments</label><input type="file" id="ap-file" multiple></div>'+
+  '<div class="muted">Both companies are notified, and the audit log records that an admin added it.</div><div class="row"><button class="btn pri" type="submit">Add proposal</button><button type="button" class="btn" data-act="tab" data-v="aprops">Cancel</button></div></form>'}
+
+function shot(){
+  var nav=['Dashboard','RFPs','Proposals','Providers','Messages','Shortlist','Analytics','Settings'];
+  var tiles=[['Active RFPs','3','2 new proposals'],['Proposals received','12','Across all RFPs'],['Shortlisted providers','5','Across all RFPs'],['Avg. response time','30h','First response']];
+  var rows=[['Fractional CFO for Series B close','Fractional CFO','2','24h','In review'],['SOC 1 readiness assessment','Audit readiness','4','36h','Open'],['Quality of earnings, add-on deal','M&A diligence','3','48h','Open']];
+  var pr=[['Ledgerline CFO','Fractional CFO','93%'],['Brightpath Accounting','Bookkeeping, Tax','86%'],['Quill &amp; Co Advisory','Quality of earnings','81%']];
+  return '<section class="lshotwrap" aria-hidden="true"><div class="shot"><div class="sbar"><i></i><i></i><i></i></div><div class="sbody"><div class="sside"><div class="sb"><span class="sl">H</span>Partner RFP Exchange</div>'+nav.map(function(n,i){return '<div class="sn'+(i===1?' on':'')+'">'+n+'</div>'}).join('')+'</div><div class="smain"><div class="shead"><div><b>Welcome back, Dana</b><span>Here is what is happening with your RFPs.</span></div><div class="sbtn">+ New RFP</div></div><div class="stiles">'+tiles.map(function(t){return '<div class="st"><small>'+t[0]+'</small><b>'+t[1]+'</b><span>'+t[2]+'</span></div>'}).join('')+'</div><div class="pvcols"><div class="pvpanel"><h4>Recent RFP activity</h4>'+rows.map(function(r){return '<div class="pvrow"><b>'+r[0]+'</b><span>'+r[1]+'</span><span>'+r[2]+' proposals</span><span>'+r[3]+'</span><em>'+r[4]+'</em></div>'}).join('')+'</div><div class="pvpanel"><h4>Top matching providers</h4>'+pr.map(function(p){return '<div class="pvprov"><span class="sl">'+p[0][0]+'</span><div><b>'+p[0]+'</b><span>'+p[1]+'</span></div><em>'+p[2]+' match</em></div>'}).join('')+'</div></div></div></div></div></section>'}
+function landingRender(){
+  var L=document.getElementById('landing');if(!S.land){L.hidden=true;document.body.style.overflow='';return}
+  L.hidden=false;document.body.style.overflow='hidden';
+  var nav='<nav class="lnav"><div class="lbrand"><span class="logo adminlogo">R</span>Partner RFP Exchange</div><div class="llinks"><button data-act="scroll" data-v="how">How it works</button><button data-act="scroll" data-v="who">Who it is for</button><button data-act="login">Log in</button><button class="btn pri" data-act="signup" data-v="client">Sign up</button></div></nav>';
+  if(S.land==='login'){L.innerHTML=nav+'<div class="lwrap"><button class="back" data-act="closesignup">&larr; Back</button><div class="pagehead"><div><h1>Log in</h1><p>Use the email and password you signed up with.</p></div></div><form class="card stack f" id="loginForm" style="max-width:480px"><div><label for="li-email">Email</label><input type="email" id="li-email" required autocomplete="username" value="'+esc(S.loginEmail||'')+'"></div><div><label for="li-pw">Password</label><input type="password" id="li-pw" required autocomplete="current-password"></div>'+(S.loginErr?'<div class="err">'+esc(S.loginErr)+'</div>':'')+'<div class="row"><button class="btn pri" type="submit">Log in</button><button type="button" class="btn" data-act="signup" data-v="client">Create an account</button></div></form></div>';return}
+  if(S.land==='pending'){var pm=S.pend&&S.pend.missing;L.innerHTML=nav+'<div class="lwrap"><div class="card stack" style="max-width:560px;margin:40px auto"><h1 style="font:600 24px var(--disp)">'+(pm?'We could not find an active account':'Waiting for approval')+'</h1><div class="muted">'+(pm?'This login is not linked to an approved company. Your request may have been declined. Contact the platform team if you think this is a mistake.':esc((S.pend&&S.pend.name)||'Your company')+' is waiting for approval. The platform admin reviews every new requester and provider. This page updates on its own once you are approved.')+'</div><div class="row"><button class="btn pri" data-act="logout">Log out</button></div></div></div>';return}
+  if(S.land==='signup'){L.innerHTML=nav+'<div class="lwrap"><button class="back" data-act="closesignup">&larr; Back</button>'+(S.signupDone?'':'<div class="chosen">'+(S.suType==='provider'?'Provider account':'Requester account')+'</div>')+signupView()+'</div>';return}
+  var steps=[['1','Describe what you need','Post an RFP with scope, budget and timeline. Send it to every provider or hand-pick a few.'],['2','Get matched proposals','Vetted providers respond with price and timeline. Every provider has a match score and reviews.'],['3','Chat, shortlist, award','Message providers, compare proposals side by side and award the work in one place.']];
+  L.innerHTML=nav+'<section class="lhero"><div class="pill-top">AI-powered marketplace</div><h1>AI-powered sourcing<br>for professional services.</h1><p>Describe what you need. We match you with vetted providers, collect competitive proposals, and help you choose the right partner.</p><div class="lcta"><button class="btn pri big" data-act="signup" data-v="client">Post your first RFP</button><button class="btn big" data-act="signup" data-v="provider">Join as a provider</button></div><div class="lstats"><div><b>100%</b><span>Vetted vendors</span></div><div><b>48h</b><span>Avg. first response</span></div><div><b>$0</b><span>To post an RFP</span></div></div></section>'+
+  shot()+'<section class="lsec" id="who"><h2>Choose how you will use it</h2><div class="lchoose"><div class="card lc"><div class="lic">'+ICONS.file+'</div><h3>I need work done</h3><p>Post RFPs, compare proposals, message providers and award the work.</p><ul><li>Open to all providers or a hand-picked list</li><li>Match scores, reviews and company profiles</li><li>Free to post</li></ul><button class="btn pri" data-act="signup" data-v="client">Sign up as a requester</button></div><div class="card lc"><div class="lic">'+ICONS.users+'</div><h3>I provide services</h3><p>Find RFPs that fit what you do and win new clients.</p><ul><li>Browse open and invited RFPs</li><li>Submit proposals and chat with requesters</li><li>Build a profile with credentials and reviews</li></ul><button class="btn pri" data-act="signup" data-v="provider">Sign up as a provider</button></div></div><div class="muted" style="text-align:center;margin-top:14px">Every new requester and provider is approved by the platform team before going live.</div></section>'+
+  '<section class="lsec" id="how"><h2>How it works</h2><div class="lsteps">'+steps.map(function(x){return '<div class="card"><div class="n">'+x[0]+'</div><h3>'+x[1]+'</h3><p class="muted">'+x[2]+'</p></div>'}).join('')+'</div></section>'}
+function signupView(){
+  if(S.signupDone)return '<div class="card stack" style="max-width:560px;margin:40px auto"><h1 style="font:600 24px var(--disp)">Check your email</h1><div class="muted">'+esc(S.signupDone)+' needs two steps. First, check your inbox for an email from us and click the link to verify your address. Then log in. The platform admin reviews every new requester and provider, and your account goes live once it is approved.</div><div class="row"><button class="btn pri" data-act="closesignup">Back to home</button></div></div>';
+  return '<div class="pagehead"><div><h1>Sign up</h1><p>Request an account. A platform admin approves every new company before it goes live.</p></div></div>'+
+  '<form class="card stack f" id="signupForm" style="max-width:640px"><div class="grid2"><div><label for="su-type">I am a</label><select id="su-type"><option value="client"'+(S.suType!=='provider'?' selected':'')+'>Requester (I need work done)</option><option value="provider"'+(S.suType==='provider'?' selected':'')+'>Provider (I offer services)</option></select></div><div><label for="su-name">Company name</label><input type="text" id="su-name" required></div></div>'+
+  '<div><label for="su-blurb">Short description</label><input type="text" id="su-blurb" placeholder="What the company does"></div>'+
+  '<div><label for="su-serv">Services <span class="muted">(providers only, comma separated)</span></label><input type="text" id="su-serv" placeholder="Bookkeeping, Tax"></div>'+
+  '<div class="grid2"><div><label for="su-owner">Your name</label><input type="text" id="su-owner" required></div><div><label for="su-email">Work email</label><input type="email" id="su-email" required autocomplete="username"></div></div>'+
+  '<div><label for="su-pw">Password <span class="muted">(at least 8 characters)</span></label><input type="password" id="su-pw" required minlength="8" autocomplete="new-password"></div>'+(S.suErr?'<div class="err">'+esc(S.suErr)+'</div>':'')+
+  '<div class="muted">Joining an existing company? Sign up with the email your admin added and you will be placed on that team.</div>'+
+  '<div class="row"><button class="btn pri" type="submit">Request account</button><button type="button" class="btn" data-act="closesignup">Cancel</button></div></form>'}
+function companiesView(){
+  return '<div class="pagehead"><div><h1>Companies</h1><p>Requesters and providers</p></div><button class="btn pri" data-act="tab" data-v="addco">+ Add company</button></div><div class="card tablewrap"><table><thead><tr><th>Company</th><th>Type</th><th>Users</th><th>Status</th><th>RFP review</th><th></th></tr></thead><tbody>'+S.companies.map(function(c){return '<tr><td><button class="lnk nm" data-act="viewco" data-v="'+c.id+'">'+esc(c.name)+'</button><div class="muted">'+esc(c.blurb)+'</div></td><td>'+esc(c.type)+'</td><td class="mono">'+S.users.filter(function(u){return u.companyId===c.id}).length+'</td><td>'+pill(c.status)+'</td><td>'+(c.type==='client'?'<label class="row" style="gap:8px;font-weight:400"><input type="checkbox" data-rvco="'+c.id+'" '+(c.review?'checked':'')+'> Review RFPs</label>':'<span class="muted">n/a</span>')+'</td><td><button class="btn sm bad" data-act="askdelco" data-v="'+c.id+'">Remove</button></td></tr>'}).join('')+'</tbody></table></div>'}
+
+function allRfps(){
+  return '<div class="pagehead"><div><h1>All RFPs</h1><p>Oversight across every company, including chat volume</p></div></div><div class="card tablewrap"><table><thead><tr><th>RFP</th><th>From</th><th>Reach</th><th>Proposals</th><th>Messages</th><th>Status</th></tr></thead><tbody>'+S.rfps.map(function(r){return '<tr style="cursor:pointer" data-act="adminrfp" data-v="'+r.id+'"><td><b>'+esc(r.title)+'</b></td><td>'+esc(co(r.companyId).name)+'</td><td>'+(r.vis==='open'?'Open':r.invited.length+' invited')+'</td><td class="mono">'+S.proposals.filter(function(p){return p.rfpId===r.id}).length+'</td><td class="mono">'+S.messages.filter(function(m){return m.rfpId===r.id}).length+'</td><td>'+pill(r.status)+'</td></tr>'}).join('')+'</tbody></table></div>'}
+
+function settings(){
+  return '<div class="pagehead"><div><h1>Settings</h1></div></div><div class="card stack f"><label class="row" style="font-weight:400;gap:10px"><input type="checkbox" id="s-appr" '+(S.requireApproval?'checked':'')+'> Review every RFP from every requester before providers see it</label><div class="muted">Off by default: RFPs go live as soon as they are posted. New requesters and providers always need your approval first. To review RFPs from specific requesters only, use the RFP review toggle on the Companies page.</div></div>'+weightsCard()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');
+  if(!t){if(S.bell&&!e.target.closest('.drawer')){S.bell=false;render()}return}
+  var a=t.dataset.act,v=t.dataset.v;
+  if(a==='role'||a==='tab'||a==='back'||a==='aback'||a==='canceledit'||a==='open'||a==='msgopen'||a==='reqprov'){S.viewCo=null;S.logoDraft=undefined;S.adminRfp=null;S.editRfp=null;S.editProp=false;S.newMsg=false;S.msgPre=''}
+  if(a==='role'){S.role=v;S.rfpId=null;S.thread=null;S.bell=false;S.tab=v==='admin'?'over':'dash';
+    if(v!=='admin'){var f=S.companies.find(function(c){return c.type===v&&c.status==='approved'});S.companyId=f.id}}
+  else if(a==='tab'){S.tab=v;S.rfpId=null;S.thread=null}
+  else if(a==='bell'){S.bell=!S.bell;if(!S.bell)S.notes.forEach(function(n){if(n.to===(S.role==='admin'?'admin':S.companyId))n.read=true});else{e.stopPropagation()}}
+  else if(a==='aback'||a==='canceledit'){}
+  else if(a==='askdeluser'||a==='askdelco'||a==='askdelprop'||a==='askdelrfp'){ask(a.slice(3),v)}
+  else if(a==='confirmno'){S.confirm=null}
+  else if(a==='newmsg'){S.newMsg=true;S.msgPre=''}
+  else if(a==='startmsg'){S.newMsg=true;S.msgPre=v}
+  else if(a==='cancelmsg'){S.newMsg=false;S.msgPre=''}
+  else if(a==='confirmyes'){doConfirm()}
+  else if(a==='editrfp'){S.editRfp=S.rfpId}
+  else if(a==='editprop'){S.editProp=true}
+  else if(a==='rmlogo'){S.logoDraft='';var c0=co(S.role==='admin'?S.editCo:S.companyId);$('#logoPrev').innerHTML=logo(c0,'big','')}
+  else if(a==='askdecline'){S.decline=v}
+  else if(a==='closedecline'){S.decline=null}
+  else if(a==='reopen'){var rp=S.proposals.find(function(x){return x.id===v}),rr2=S.rfps.find(function(x){return x.id===rp.rfpId});log('Reopened proposal','Proposal',rp.rfpId,co(rp.providerId).name+' on '+rr2.title,[{f:'Status',from:'Declined',to:'Submitted'}]);rp.status='Submitted';delete rp.reason;notify(rp.providerId,'Your proposal on "'+rr2.title+'" was reopened for consideration.');toast('Proposal reopened')}
+  else if(a==='why'){S.why={pid:v,rid:t.dataset.p||null}}
+  else if(a==='closewhy'){S.why=null}
+  else if(a==='resetw'){S.weights={svc:30,desc:15,rev:15,resp:10,budget:10,client:5,web:15};log('Changed setting','Settings',null,'Match score weights',[{f:'Weights',from:'custom',to:'defaults'}])}
+  else if(a==='viewco'){S.viewCo=v;S.logoDraft=undefined}
+  else if(a==='closeco'){S.viewCo=null}
+  else if(a==='editco'){S.viewCo=null;S.logoDraft=undefined;if(S.role==='admin'){S.editCo=v;S.adminRfp=null;S.tab='coedit'}else S.tab='profile'}
+  else if(a==='reqprov'){S.prefill=[v];S.tab='new'}
+  else if(a==='msgopen'){S.rfpId=v;S.thread=S.role==='client'?t.dataset.p:S.companyId}
+  else if(a==='adminrfp'){S.adminRfp=v}
+  else if(a==='open'){S.rfpId=v;S.thread=S.role==='provider'?S.companyId:null}
+  else if(a==='back'){S.rfpId=null;S.thread=null}
+  else if(a==='thread'){S.thread=v}
+  else if(a==='setstatus'){var r=S.rfps.find(function(x){return x.id===S.rfpId});var old=r.status;r.status=v;log('Changed status','RFP',r.id,r.title,[{f:'Status',from:old,to:v}]);toast('RFP moved to '+v)}
+  else if(a==='short'){var p=S.proposals.find(function(x){return x.id===v});log('Shortlisted proposal','Proposal',p.rfpId,co(p.providerId).name+' on '+S.rfps.find(function(x){return x.id===p.rfpId}).title,[{f:'Status',from:p.status,to:'Shortlisted'}]);p.status='Shortlisted';notify(p.providerId,'You were shortlisted on "'+S.rfps.find(function(x){return x.id===p.rfpId}).title+'".');toast('Shortlisted')}
+  else if(a==='award'){var p=S.proposals.find(function(x){return x.id===v}),r=S.rfps.find(function(x){return x.id===p.rfpId});
+    log('Awarded RFP','RFP',r.id,r.title,[{f:'Status',from:r.status,to:'Awarded'},{f:'Awarded to',from:'none',to:co(p.providerId).name}]);r.status='Awarded';r.awarded=p.providerId;S.proposals.forEach(function(q){if(q.rfpId===r.id){q.status=q.id===p.id?'Awarded':'Declined';notify(q.providerId,q.id===p.id?'You won "'+r.title+'". Congratulations.':'"'+r.title+'" was awarded to another provider.')}});
+    notify('admin',co(r.companyId).name+' awarded "'+r.title+'" to '+co(p.providerId).name+'.');toast('Awarded to '+co(p.providerId).name)}
+  else if(a==='rmuser'){var ru=S.users.find(function(u){return u.id===v});log('Removed teammate','Team',null,ru.name+' ('+co(ru.companyId).name+')');S.users=S.users.filter(function(u){return u.id!==v});toast('Teammate removed')}
+  else if(a==='signup'){S.land='signup';S.suType=v||'client';S.signupDone=null;S.suErr=null}
+  else if(a==='closesignup'){S.land='home';S.signupDone=null}
+  else if(a==='landing'){S.land='home'}
+  else if(a==='logout'){doLogout();return}
+  else if(a==='login'){S.land='login';S.loginErr=null}
+  else if(a==='scroll'){var el2=document.getElementById(v);if(el2)el2.scrollIntoView({behavior:'smooth'})}
+  else if(a==='appco'){var c=co(v);log('Approved company','Company',v,c.name,[{f:'Status',from:'pending',to:'approved'}]);c.status='approved';notify(v,'Your company was approved.');toast(c.name+' approved')}
+  else if(a==='rejco'){log('Rejected company','Company',v,co(v).name);S.companies=S.companies.filter(function(c){return c.id!==v});toast('Company rejected')}
+  else if(a==='apprfp'){var r=S.rfps.find(function(x){return x.id===v});publish(r);S.adminRfp=null;toast('RFP published')}
+  else if(a==='rejrfp'){var r=S.rfps.find(function(x){return x.id===v}),mm=$('#rv-msg');log('Returned RFP for changes','RFP',r.id,r.title,[{f:'Status',from:r.status,to:'Needs changes'}],(mm&&mm.value.trim())||'');r.status='Needs changes';r.note=(mm&&mm.value.trim())||'Please revise the scope and resubmit.';notify(r.companyId,'"'+r.title+'" needs changes: '+r.note);S.adminRfp=null;toast('Returned to requester')}
+  render()});
+
+document.addEventListener('change',function(e){
+  if(e.target.id==='pf-logo'){var fl=e.target.files&&e.target.files[0];if(!fl)return;
+    if(fl.size>1048576){toast('That file is over 1 MB');e.target.value='';return}
+    var rd=new FileReader();rd.onload=function(){S.logoDraft=rd.result;var c=co(S.role==='admin'?S.editCo:S.companyId);$('#logoPrev').innerHTML=logo(c,'big',S.logoDraft)};rd.readAsDataURL(fl);return}
+  if(e.target.id==='auditType')auditFilter();
+  if(e.target.dataset&&e.target.dataset.chk!==undefined&&S.adminRfp){S.review[S.adminRfp].checks[e.target.dataset.chk]=e.target.checked}
+  if(e.target.id==='who'){S.companyId=e.target.value;S.rfpId=null;S.thread=null;render()}
+  if(e.target.name==='vis'){$('#provpick').hidden=e.target.value!=='targeted'}
+  if(e.target.dataset&&e.target.dataset.rvco){var rc=co(e.target.dataset.rvco);log('Changed setting','Company',rc.id,rc.name,[{f:'RFP review required',from:String(!!rc.review),to:String(e.target.checked)}]);rc.review=e.target.checked;toast(rc.name+(rc.review?': RFPs need review':': RFPs go live right away'));return}
+  if(e.target.id==='s-appr'){log('Changed setting','Settings',null,'Review every new RFP',[{f:'Review required',from:String(S.requireApproval),to:String(e.target.checked)}]);S.requireApproval=e.target.checked;toast(S.requireApproval?'RFP review on':'RFP review off')}});
+
+function publish(r){
+  var was=r.status;r.status='Open';log('Published RFP','RFP',r.id,r.title,[{f:'Status',from:was,to:'Open'}]);
+  var targets=r.vis==='open'?S.companies.filter(function(c){return c.type==='provider'&&c.status==='approved'}).map(function(c){return c.id}):r.invited;
+  targets.forEach(function(id){notify(id,(r.vis==='open'?'New open RFP: ':'You were invited to an RFP: ')+r.title)});
+  notify(r.companyId,'"'+r.title+'" is live.')}
+function fnames(el){return Array.prototype.map.call(el.files||[],function(f){return f.name})}
+
+document.addEventListener('submit',function(e){
+  e.preventDefault();var f=e.target;
+  if(f.id==='rfpForm'){
+    var vis=f.querySelector('[name=vis]:checked').value,inv=Array.prototype.map.call(f.querySelectorAll('[name=inv]:checked'),function(x){return x.value});
+    if(vis==='targeted'&&!inv.length){toast('Pick at least one provider');return}
+    var r={id:'r'+(nid()),companyId:S.companyId,by:actor().name,title:$('#f-title').value,category:$('#f-cat').value,desc:$('#f-desc').value||'No description.',bt:$('#f-bt').value,min:+$('#f-min').value,max:+$('#f-max').value,deadline:$('#f-dead').value,vis:vis,invited:vis==='targeted'?inv:[],files:fnames($('#f-file')),status:'Pending review',created:'2026-12-24',awarded:null};
+    S.rfps.unshift(r);log('Created RFP','RFP',r.id,r.title,[],vis==='open'?'Open to all providers':'Sent to '+inv.length+' provider'+(inv.length===1?'':'s'));
+    if(needsReview(r.companyId)){notify('admin',co(r.companyId).name+' submitted "'+r.title+'" for review.');toast('Submitted. Waiting for admin review.')}else{publish(r);toast('RFP is live')}
+    S.tab='rfps';render()}
+  else if(f.id==='newMsgForm'){
+    var to=$('#nm-to').value.split('|'),txt=$('#nm-text').value.trim();if(!to[0]||!txt||S.role!=='client')return;
+    var rid=to[0],pid=to[1],r=S.rfps.find(function(x){return x.id===rid}),side=S.role;
+    S.messages.push({rfpId:rid,providerId:pid,from:side,name:actor().name,text:txt,t:today()});
+    log('Sent message','Message',rid,r.title,[],'To '+(side==='client'?co(pid).name:co(r.companyId).name)+' (content not logged)');
+    notify(side==='client'?pid:r.companyId,'New message on "'+r.title+'" from '+co(S.companyId).name+'.');
+    S.newMsg=false;S.msgPre='';S.rfpId=rid;S.thread=pid;toast('Message sent');render()}
+  else if(f.id==='signupForm'){
+    var st=$('#su-type').value,sn=$('#su-name').value.trim(),ssv=$('#su-serv').value.split(',').map(function(x){return x.trim()}).filter(Boolean),em=$('#su-email').value.trim();
+    S.suErr=null;var btn=f.querySelector('button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Creating account...'}
+    SB.auth.signUp({email:em,password:$('#su-pw').value,options:{emailRedirectTo:location.origin+location.pathname,data:{name:$('#su-owner').value.trim(),company:sn,type:st,blurb:$('#su-blurb').value.trim(),services:st==='provider'?(ssv.length?ssv:['General']):null}}}).then(function(r){
+      if(r.error){S.suErr=r.error.message}else{S.signupDone=sn||em}
+      render()})}
+  else if(f.id==='loginForm'){
+    var le=$('#li-email').value.trim();S.loginEmail=le;S.loginErr=null;var lb=f.querySelector('button[type=submit]');if(lb){lb.disabled=true;lb.textContent='Logging in...'}
+    SB.auth.signInWithPassword({email:le,password:$('#li-pw').value}).then(function(r){
+      if(r.error){S.loginErr=/confirm/i.test(r.error.message)?'Please verify your email first. Check your inbox for our message.':'Email or password is incorrect.';render()}
+      else enter()})}
+  else if(f.id==='adminUserForm'){
+    var uc=co($('#au-co').value),un=$('#au-name').value.trim();
+    S.users.push({id:'u'+(nid()),companyId:uc.id,name:un,email:$('#au-email').value,role:$('#au-role').value});
+    log('Added user','User',null,un+' ('+uc.name+')',[],$('#au-email').value+', '+$('#au-role').value);
+    notify(uc.id,un+' was added to your team by the platform admin.');toast(un+' added to '+uc.name);render()}
+  else if(f.id==='addCoForm'){
+    var type=$('#ac-type').value,id=(type==='client'?'c':'p')+(nid()),name=$('#ac-name').value.trim(),sv=$('#ac-serv').value.split(',').map(function(x){return x.trim()}).filter(Boolean);
+    S.companies.push({id:id,type:type,name:name,status:'approved',services:type==='provider'?(sv.length?sv:['General']):undefined,blurb:$('#ac-blurb').value||'Added by admin'});
+    S.users.push({id:'u'+(nid()),companyId:id,name:$('#ac-owner').value,email:$('#ac-email').value,role:'Owner'});
+    PROFILE[id]={industry:'-',size:'-',loc:'-',site:'-',since:'Dec 2026'};if(type==='provider')PP[id]={rating:0,resp:48,match:85};
+    log('Added company','Company',id,name,[],(type==='client'?'Requester':'Provider')+', owner '+$('#ac-owner').value);
+    S.tab='companies';toast(name+' added');render()}
+  else if(f.id==='addPropForm'){
+    var rid=$('#ap-rfp').value,pid=$('#ap-prov').value;if(!rid||!pid){toast('Pick an RFP and a provider');return}
+    if(S.proposals.some(function(p){return p.rfpId===rid&&p.providerId===pid})){toast('That provider already has a proposal on this RFP');return}
+    var r=S.rfps.find(function(x){return x.id===rid});
+    S.proposals.push({id:'pr'+(nid()),rfpId:rid,providerId:pid,by:'Added by admin',price:+$('#ap-price').value,pt:$('#ap-pt').value,weeks:+$('#ap-weeks').value,summary:$('#ap-sum').value||'Added by the platform admin.',files:fnames($('#ap-file')),status:'Submitted'});
+    log('Added proposal (admin)','Proposal',rid,co(pid).name+' on '+r.title,[],money(+$('#ap-price').value)+' '+unitOf($('#ap-pt').value)+' over '+$('#ap-weeks').value+' weeks');
+    notify(pid,'The platform admin added a proposal for you on "'+r.title+'".');notify(r.companyId,co(pid).name+' has a new proposal on "'+r.title+'".');
+    S.tab='aprops';toast('Proposal added');render()}
+  else if(f.id==='editRfpForm'){
+    var r=S.rfps.find(function(x){return x.id===S.editRfp}),kept=keptFiles(f,r.files),added=fnames($('#e-file')),nf=kept.concat(added);
+    var before={title:r.title,category:r.category,deadline:r.deadline,bt:r.bt||'total',min:r.min,max:r.max,desc:r.desc,files:r.files.join(', ')};
+    var after={title:$('#e-title').value,category:$('#e-cat').value,deadline:$('#e-dead').value,bt:$('#e-bt').value,min:+$('#e-min').value,max:+$('#e-max').value,desc:$('#e-desc').value,files:nf.join(', ')};
+    var ch=diffs(before,after);if(!ch.length){toast('No changes to save');return}
+    r.title=after.title;r.category=after.category;r.deadline=after.deadline;r.bt=after.bt;r.min=after.min;r.max=after.max;r.desc=after.desc;r.files=nf;r.edited=today();
+    if(r.status==='Needs changes'){ch.push({f:'Status',from:'Needs changes',to:'Pending review'});r.status='Pending review';notify('admin',co(r.companyId).name+' revised "'+r.title+'" and resubmitted it.')}
+    log('Edited RFP','RFP',r.id,r.title,ch);
+    var seen={};S.proposals.forEach(function(p){if(p.rfpId===r.id&&!seen[p.providerId]){seen[p.providerId]=1;notify(p.providerId,'"'+r.title+'" was updated by the requester.')}});
+    S.editRfp=null;toast('RFP updated');render()}
+  else if(f.id==='propEditForm'){
+    var r=S.rfps.find(function(x){return x.id===S.rfpId}),p=S.proposals.find(function(x){return x.rfpId===r.id&&x.providerId===S.companyId});
+    var nf=keptFiles(f,p.files).concat(fnames($('#ep-file')));
+    var before={price:p.price,pt:p.pt||'total',weeks:p.weeks,summary:p.summary,files:p.files.join(', ')},after={price:+$('#ep-price').value,pt:$('#ep-pt').value,weeks:+$('#ep-weeks').value,summary:$('#ep-sum').value,files:nf.join(', ')};
+    var ch=diffs(before,after);if(!ch.length){toast('No changes to save');return}
+    p.price=after.price;p.pt=after.pt;p.weeks=after.weeks;p.summary=after.summary;p.files=nf;p.edited=today();
+    log('Edited proposal','Proposal',r.id,co(S.companyId).name+' on '+r.title,ch);
+    notify(r.companyId,co(S.companyId).name+' updated their proposal on "'+r.title+'".');
+    S.editProp=false;toast('Proposal updated');render()}
+  else if(f.id==='propForm'){
+    var r=S.rfps.find(function(x){return x.id===S.rfpId});
+    S.proposals.push({id:'pr'+(nid()),rfpId:r.id,providerId:S.companyId,by:actor().name,price:+$('#p-price').value,pt:$('#p-pt').value,weeks:+$('#p-weeks').value,summary:$('#p-sum').value||'See attached.',files:fnames($('#p-file')),status:'Submitted'});
+    log('Submitted proposal','Proposal',r.id,co(S.companyId).name+' on '+r.title,[],money(+$('#p-price').value)+' '+unitOf($('#p-pt').value)+' over '+$('#p-weeks').value+' weeks');notify(r.companyId,co(S.companyId).name+' submitted a proposal on "'+r.title+'".');toast('Proposal sent');render()}
+  else if(f.id==='chatForm'){
+    var txt=$('#chatText').value.trim();if(!txt)return;var side=f.dataset.side,rid=f.dataset.r,pid=f.dataset.p,r=S.rfps.find(function(x){return x.id===rid});if(side==='provider'&&!S.messages.some(function(m){return m.rfpId===rid&&m.providerId===pid&&m.from==='client'})){toast('Wait for the requester to message you first');return}
+    S.messages.push({rfpId:rid,providerId:pid,from:side,name:actor().name,text:txt,t:today()});log('Sent message','Message',rid,r.title,[],'To '+(side==='client'?co(pid).name:co(r.companyId).name)+' (content not logged)');
+    notify(side==='client'?pid:r.companyId,'New message on "'+r.title+'" from '+co(S.companyId).name+'.');render();var i=$('#chatText');if(i)i.focus()}
+  else if(f.id==='declineForm'){var dpp=S.proposals.find(function(x){return x.id===f.dataset.p}),dr=S.rfps.find(function(x){return x.id===dpp.rfpId}),why=$('#dc-text').value.trim();
+    log('Declined proposal','Proposal',dpp.rfpId,co(dpp.providerId).name+' on '+dr.title,[{f:'Status',from:dpp.status,to:'Declined'}].concat(why?[{f:'Reason',from:'none',to:why}]:[]));
+    dpp.status='Declined';dpp.reason=why;S.decline=null;notify(dpp.providerId,'Your proposal on "'+dr.title+'" was declined'+(why?': '+why:'.'));toast('Proposal declined');render()}
+  else if(f.id==='reviewForm'){var rpid=f.dataset.p,rrid=f.dataset.r,rr=S.rfps.find(function(x){return x.id===rrid}),rt=+$('#rv-rating').value,tx=$('#rv-text').value.trim();if(!tx)return;
+    S.reviews.push({id:'rv'+nid(),providerId:rpid,rfpId:rrid,rating:rt,text:tx,by:actor().name,company:co(S.companyId).name,date:new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'})});refreshPP();
+    log('Left review','Review',rrid,co(rpid).name+' on '+rr.title,[],rt+' of 5 stars');notify(rpid,co(S.companyId).name+' left you a '+rt+'-star review.');toast('Review posted');render()}
+  else if(f.id==='weightsForm'){var nw={},tot=0;Object.keys(WLBL).forEach(function(k){var v=Math.max(0,+$('#w-'+k).value||0);nw[k]=v;tot+=v});if(!tot){toast('Weights cannot all be zero');return}
+    var wch=Object.keys(nw).filter(function(k){return nw[k]!==S.weights[k]}).map(function(k){return {f:WLBL[k],from:String(S.weights[k]),to:String(nw[k])}});S.weights=nw;
+    if(wch.length)log('Changed setting','Settings',null,'Match score weights',wch);toast(wch.length?'Weights saved':'No changes');render()}
+  else if(f.id==='profileForm'){
+    var id=f.dataset.id,c=co(id),pf=PROFILE[id]||(PROFILE[id]={}),isP=c.type==='provider';
+    var tg=$('#pf-tags').value.split(',').map(function(x){return x.trim()}).filter(Boolean);
+    var b={tagline:c.blurb,about:pv(pf.about),tags:ptags(c).join(', '),industry:pv(pf.industry),size:pv(pf.size),loc:pv(pf.loc),site:pv(pf.site)};
+    var a={tagline:$('#pf-tagline').value.trim(),about:$('#pf-about').value.trim(),tags:tg.join(', '),industry:$('#pf-industry').value.trim(),size:$('#pf-size').value.trim(),loc:$('#pf-loc').value.trim(),site:$('#pf-site').value.trim()};
+    if(isP){b.clients=pv(pf.clients);b.rate=pv(pf.rate);b.certs=pv(pf.certs);b.budgetType=pf.budgetType||'total';b.budgetMin=+pf.budgetMin||0;b.budgetMax=+pf.budgetMax||0;a.clients=$('#pf-clients').value.trim();a.rate=$('#pf-rate').value.trim();a.certs=$('#pf-certs').value.trim();a.budgetType=$('#pf-bt').value;a.budgetMin=+$('#pf-bmin').value||0;a.budgetMax=+$('#pf-bmax').value||0}
+    else{b.stage=pv(pf.stage);b.lookingFor=pv(pf.lookingFor);a.stage=$('#pf-stage').value.trim();a.lookingFor=$('#pf-looking').value.trim()}
+    var ch=diffs(b,a);
+    c.blurb=a.tagline;pf.about=a.about;pf.industry=a.industry;pf.size=a.size;pf.loc=a.loc;pf.site=a.site;
+    if(isP){c.services=tg;pf.clients=a.clients;pf.rate=a.rate;pf.certs=a.certs;pf.budgetType=a.budgetType;pf.budgetMin=a.budgetMin;pf.budgetMax=a.budgetMax}else{pf.tags=tg;pf.stage=a.stage;pf.lookingFor=a.lookingFor}
+    if(S.logoDraft!==undefined){var had=!!pf.logo,now=!!S.logoDraft;if(had||now){ch.push({f:'Logo',from:had?'uploaded':'none',to:now?(had?'replaced':'uploaded'):'removed'});}pf.logo=S.logoDraft;S.logoDraft=undefined}
+    if(ch.length)log('Updated company profile','Company',id,c.name,ch);
+    toast(ch.length?'Profile saved':'No changes to save');render()}
+  else if(f.id==='userForm'){
+    S.users.push({id:'u'+(nid()),companyId:S.companyId,name:$('#u-name').value,email:$('#u-email').value,role:'Member'});log('Invited teammate','Team',null,$('#u-name').value+' ('+co(S.companyId).name+')');
+    notify(S.companyId,$('#u-name').value+' was invited to your team.');toast('Teammate added. They join your team when they sign up with that email.');render()}});
+
+function auditFilter(){var q=($('#auditsearch')||{value:''}).value.trim().toLowerCase(),t=($('#auditType')||{value:''}).value,n=0;document.querySelectorAll('#auditList .aud').forEach(function(d){var ok=(!q||d.dataset.q.indexOf(q)>-1)&&(!t||d.dataset.t===t);d.hidden=!ok;if(ok)n++});var em=$('#auditEmpty');if(em)em.hidden=n>0}
+document.addEventListener('input',function(e){
+  if(e.target.id==='au-q'){S.userQ=e.target.value;var p=e.target.selectionStart;render();var n=$('#au-q');n.focus();n.setSelectionRange(p,p);return}
+  if(e.target.id==='auditsearch')auditFilter();
+  if(e.target.id==='dirsearch'){var q=e.target.value.trim().toLowerCase();document.querySelectorAll('#dirgrid .pcard').forEach(function(c){c.hidden=!!q&&c.dataset.q.indexOf(q)<0})}
+  if(e.target.id==='rv-notes'&&S.adminRfp){S.review[S.adminRfp].notes=e.target.value}
+  if(e.target.id==='provsearch'){var q=e.target.value.trim().toLowerCase(),n=0;
+    document.querySelectorAll('#picklist label').forEach(function(l){var m=!q||l.dataset.q.indexOf(q)>-1;l.hidden=!m;if(m)n++});$('#pickempty').hidden=n>0}});
+document.addEventListener('change',function(e){
+  if(e.target.name==='inv'){$('#pickcount').textContent=document.querySelectorAll('[name=inv]:checked').length+' selected'}});
+
+/* ================= live backend (Supabase) ================= */
+var SB_URL='https://uvgdpmzpjaalzevgpzpi.supabase.co',SB_KEY='sb_publishable_vOQq9Epy6-99C1QIJA2ddQ_PE_7d1NG';
+var SB=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+var ME=null,LOADED=false,ENTERING=false,SNAP={},SYNCING=false,DIRTY=false,RAW='';
+function uuid(){return (self.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)})}
+function errMsg(e){return (e&&e.message)||String(e)}
+
+var COLL=[
+ {n:'companies',t:'companies',list:function(){return S.companies},key:function(o){return o.id},
+  row:function(c){var d=Object.assign({},c);delete d.id;delete d.type;delete d.status;delete d.review;d.profile=PROFILE[c.id]||{};return {id:c.id,type:c.type,status:c.status,review:!!c.review,data:d}},
+  load:function(r){var o=Object.assign({},r.data,{id:r.id,type:r.type,status:r.status,review:r.review});PROFILE[r.id]=o.profile||{};delete o.profile;return o}},
+ {n:'invites',t:'invites',list:function(){return S.users.filter(function(u){return !u.auth})},key:function(o){return o.id},
+  row:function(u){return {id:u.id,company_id:u.companyId,email:u.email,name:u.name,role:u.role}},
+  load:function(r){return {id:r.id,companyId:r.company_id,name:r.name,email:r.email,role:r.role,invited:true}}},
+ {n:'profiles',t:'profiles',upd:true,list:function(){return S.users.filter(function(u){return u.auth})},key:function(o){return o.id},
+  row:function(u){return {id:u.id,name:u.name}},
+  load:function(r){return {id:r.id,companyId:r.company_id,name:r.name,email:r.email,role:r.role,auth:true}}},
+ {n:'rfps',t:'rfps',list:function(){return S.rfps},key:function(o){return o.id},
+  row:function(r){return {id:r.id,company_id:r.companyId,status:r.status,vis:r.vis||'open',invited:r.invited||[],awarded:r.awarded||null,data:r}},
+  load:function(r){var o=Object.assign({},r.data,{id:r.id,companyId:r.company_id,status:r.status,vis:r.vis,invited:r.invited||[]});if(r.awarded)o.awarded=r.awarded;else delete o.awarded;return o}},
+ {n:'proposals',t:'proposals',list:function(){return S.proposals},key:function(o){return o.id},
+  row:function(p){return {id:p.id,rfp_id:p.rfpId,provider_id:p.providerId,status:p.status,data:p}},
+  load:function(r){return Object.assign({},r.data,{id:r.id,rfpId:r.rfp_id,providerId:r.provider_id,status:r.status})}},
+ {n:'messages',t:'messages',ins:true,gen:true,list:function(){return S.messages},key:function(o){return o._k},
+  row:function(m){return {id:m._k,rfp_id:m.rfpId,provider_id:m.providerId,side:m.from,data:m}},
+  load:function(r){return Object.assign({},r.data,{_k:r.id})}},
+ {n:'reviews',t:'reviews',ins:true,list:function(){return S.reviews},key:function(o){return o.id},
+  row:function(v){return {id:v.id,provider_id:v.providerId,rfp_id:v.rfpId||null,data:v}},
+  load:function(r){return Object.assign({},r.data,{id:r.id})}},
+ {n:'notes',t:'notes',gen:true,list:function(){return S.notes},key:function(o){return o._k},
+  row:function(n){return {id:n._k,to_id:n.to,data:n}},
+  load:function(r){return Object.assign({},r.data,{_k:r.id,to:r.to_id})}},
+ {n:'audit',t:'audit',ins:true,gen:true,list:function(){return S.audit},key:function(o){return o._k},
+  row:function(a){return {id:a._k,company_id:null,data:a}},
+  load:function(r){return Object.assign({},r.data,{_k:r.id})}}
+];
+function settingsRows(){return {requireApproval:JSON.stringify(!!S.requireApproval),weights:JSON.stringify(S.weights)}}
+function snapshot(){
+  COLL.forEach(function(C){var m={};C.list().forEach(function(o){if(C.gen&&!o._k)o._k=uuid();m[C.key(o)]=JSON.stringify(C.row(o))});SNAP[C.n]=m});
+  SNAP.settings=settingsRows()}
+
+async function loadAll(){
+  var T=[['companies','created_at',true],['profiles','created_at',true],['invites','created_at',true],['rfps','created_at',false],['proposals','created_at',true],['messages','created_at',true],['reviews','created_at',true],['notes','created_at',false],['audit','created_at',false],['settings',null,true]];
+  var res=await Promise.all(T.map(function(x){var q=SB.from(x[0]).select('*');if(x[1])q=q.order(x[1],{ascending:x[2]});if(x[0]==='audit')q=q.limit(500);return q}));
+  for(var i=0;i<res.length;i++)if(res[i].error)throw new Error(T[i][0]+': '+res[i].error.message);
+  var raw=JSON.stringify(res.map(function(r){return r.data}));
+  if(raw===RAW&&LOADED)return false;
+  RAW=raw;var D={};T.forEach(function(x,i){D[x[0]]=res[i].data});
+  PROFILE={};PP={};
+  S.companies=D.companies.map(COLL[0].load);
+  S.users=D.profiles.filter(function(p){return !p.is_admin}).map(COLL[2].load).concat(D.invites.map(COLL[1].load));
+  S.rfps=D.rfps.map(COLL[3].load);S.proposals=D.proposals.map(COLL[4].load);S.messages=D.messages.map(COLL[5].load);
+  S.reviews=D.reviews.map(COLL[6].load);S.notes=D.notes.map(COLL[7].load);S.audit=D.audit.map(COLL[8].load);
+  D.settings.forEach(function(s){if(s.key==='requireApproval')S.requireApproval=s.value===true||s.value==='true';if(s.key==='weights')S.weights=s.value});
+  refreshPP();Object.keys(PP).forEach(function(k){if(PP[k].match==null)PP[k].match=85});
+  snapshot();return true}
+
+async function sync(){
+  if(!ME||!LOADED)return;
+  if(SYNCING){DIRTY=true;return}
+  SYNCING=true;var failed=null;
+  try{
+    var dels=[];
+    for(var i=0;i<COLL.length&&!failed;i++){var C=COLL[i],old=SNAP[C.n]||{},cur={};
+      C.list().forEach(function(o){if(C.gen&&!o._k)o._k=uuid();cur[C.key(o)]=o});
+      var keys=Object.keys(cur);
+      for(var j=0;j<keys.length&&!failed;j++){var k=keys[j],row=C.row(cur[k]),js=JSON.stringify(row);
+        if(old[k]===js)continue;
+        var r;
+        if(old[k]===undefined)r=await SB.from(C.t).insert(row).select();
+        else if(C.ins)continue;
+        else r=await SB.from(C.t).update(row).eq('id',k).select();
+        if(r.error||!(r.data&&r.data.length)){failed=C.n+': '+(r.error?r.error.message:'not allowed');break}
+        old[k]=js}
+      Object.keys(old).forEach(function(k){if(cur[k]===undefined)dels.push([C,k])});
+      SNAP[C.n]=old}
+    if(!failed)for(var d=dels.length-1;d>=0;d--){var C2=dels[d][0],k2=dels[d][1];
+      var dr=C2.n==='profiles'?await SB.rpc('remove_user',{uid:k2}):await SB.from(C2.t).delete().eq('id',k2);
+      if(dr.error&&C2.n!=='profiles'){failed=C2.n+': '+dr.error.message;break}
+      delete SNAP[C2.n][k2]}
+    if(!failed&&ME.isAdmin){var cs=settingsRows();
+      for(var sk in cs){if(SNAP.settings[sk]!==cs[sk]){var sr=await SB.from('settings').update({value:JSON.parse(cs[sk])}).eq('key',sk).select();
+        if(sr.error||!(sr.data&&sr.data.length)){failed='settings: '+(sr.error?sr.error.message:'not allowed');break}SNAP.settings[sk]=cs[sk]}}}
+  }catch(e){failed=errMsg(e)}
+  SYNCING=false;
+  if(failed){toast('Could not save that change ('+failed+'). Reloading.');RAW='';try{await loadAll();render()}catch(e){}return}
+  if(DIRTY){DIRTY=false;sync()}}
+var syncT=null;function schedSync(){clearTimeout(syncT);syncT=setTimeout(sync,60)}
+
+async function enter(){
+  if(ENTERING)return;ENTERING=true;
+  try{
+    var u=(await SB.auth.getUser()).data.user;if(!u){S.land='home';render();return}
+    var pr=await SB.from('profiles').select('*').eq('id',u.id).maybeSingle();
+    if(!pr.data){ME=null;S.land='pending';S.pend={missing:true};render();return}
+    var p=pr.data;ME={id:p.id,name:p.name,email:p.email,isAdmin:p.is_admin,companyId:p.company_id};
+    RAW='';LOADED=false;await loadAll();
+    S.rfpId=null;S.thread=null;S.viewCo=null;S.adminRfp=null;S.editRfp=null;
+    if(ME.isAdmin){S.role='admin';S.companyId=null;S.tab='over'}
+    else{var c=co(ME.companyId);S.role=c.type;S.companyId=ME.companyId;S.tab='dash';
+      if(c.status!=='approved'){S.land='pending';S.pend={name:c.name};render();return}}
+    S.land=null;LOADED=true;render()
+  }catch(e){S.land='home';S.loginErr='Could not load your data: '+errMsg(e);ME=null;LOADED=false;render()}
+  finally{ENTERING=false}}
+
+async function poll(){
+  if(!ME||ENTERING||SYNCING)return;
+  try{
+    if(S.land==='pending'&&!S.pend.missing){var c=await SB.from('companies').select('status').eq('id',ME.companyId).maybeSingle();
+      if(c.data&&c.data.status==='approved'){await enter()}return}
+    if(!LOADED)return;
+    var a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#main,#drawer');
+    if(typing||S.confirm||S.decline||S.why||DIRTY)return;
+    if(await loadAll())render()
+  }catch(e){}}
+setInterval(poll,12000);
+
+async function doLogout(){try{await SB.auth.signOut()}catch(e){}
+  ME=null;LOADED=false;RAW='';SNAP={};S.companies=[];S.users=[];S.rfps=[];S.proposals=[];S.messages=[];S.notes=[];S.reviews=[];S.audit=[];PROFILE={};PP={};
+  S.land='home';S.loginErr=null;S.pend=null;render()}
+
+SB.auth.onAuthStateChange(function(ev,session){
+  if((ev==='INITIAL_SESSION'||ev==='SIGNED_IN')&&session&&!ME&&!ENTERING)setTimeout(enter,0);
+  if(ev==='INITIAL_SESSION'&&!session){S.land='home';render()}});
+
+var _render=render;
+render=function(){if(!LOADED){landingRender();return}_render();schedSync()};
+['click','submit','change'].forEach(function(t){document.addEventListener(t,function(){schedSync()})});
+
+S.companies=[];S.users=[];S.rfps=[];S.proposals=[];S.messages=[];S.notes=[];S.reviews=[];S.audit=[];PROFILE={};PP={};S.land='home';
+render();
+</script>
+</body>
+</html>
