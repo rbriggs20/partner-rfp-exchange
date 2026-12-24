@@ -681,7 +681,7 @@ function shell(){
     who.style.display='';
     var list=S.companies.filter(function(c){return c.type===S.role&&c.status==='approved'});
     who.innerHTML=list.map(function(c){return '<option value="'+c.id+'"'+(c.id===S.companyId?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')}
-  $('#logout').style.display=S.role==='admin'?'none':'';
+  $('#logout').style.display='';
   var bc=S.role==='admin'?null:co(S.companyId);$('#brandLogo').innerHTML=bc?logo(bc,'brandlogo'):'<span class="logo brandlogo adminlogo">R</span>';
   var u=unread();$('#bell').innerHTML='Notifications'+(u?'<b>'+u+'</b>':'');
   var pend=S.companies.filter(function(c){return c.status==='pending'}).length+S.rfps.filter(function(r){return r.status==='Pending review'}).length;
