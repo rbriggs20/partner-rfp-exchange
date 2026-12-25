@@ -294,7 +294,7 @@ input[type=file]::file-selector-button{background:var(--surface);color:var(--ink
 @media (max-width:900px){.aud summary{grid-template-columns:1fr 1fr}.aud .diffs{padding-left:8px}}
 
 .overlay{position:fixed;inset:0;background:rgba(5,3,10,.7);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
-.modal{max-width:440px;width:100%}
+.modal{max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto}
 .lnk{color:var(--accent-text);text-decoration:none;font-weight:500}
 .lnk:hover{text-decoration:underline}
 
@@ -1483,6 +1483,11 @@ function maybeScan(){try{if(!ME||!S.companyId||S.role==='admin')return;var c=co(
  }).catch(function(){})}catch(e){}}
 render=function(){if(!LOADED){landingRender();return}_render();schedSync();maybeScan()};
 ['click','submit','change'].forEach(function(t){document.addEventListener(t,function(){schedSync()})});
+
+/* modal escape hatches */
+function closeModals(){var k=['why','confirm','decline'],any=false;k.forEach(function(x){if(S[x]){S[x]=null;any=true}});if(any)render()}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModals()});
+document.addEventListener('click',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('overlay'))closeModals()});
 
 S.companies=[];S.users=[];S.rfps=[];S.proposals=[];S.messages=[];S.notes=[];S.reviews=[];S.audit=[];PROFILE={};PP={};S.land='home';
 render();
