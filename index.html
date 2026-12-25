@@ -389,7 +389,7 @@ td button.lnk.nm{display:block}
 .lbl{display:none}
 @container (max-width:900px){
  .prop{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"info info info" "price weeks stat" "acts acts acts";row-gap:16px;column-gap:16px;align-items:start}
- .lbl{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);margin-bottom:6px}
+ .prop .lbl{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);margin-bottom:6px}
  .pprice b{font-size:18px}
  .pweeks span:last-child{font-size:15px;color:var(--text,#fff)}
  .pstat{display:block}
@@ -409,7 +409,7 @@ td button.lnk.nm{display:block}
  .pinfo{grid-area:info}.pprice{grid-area:price}.pweeks{grid-area:weeks}.pstat{grid-area:stat}
  .plist .acts{grid-area:acts;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;justify-content:stretch}
  .plist .acts .btn{width:100%}
- .lbl{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);margin-bottom:6px}
+ .prop .lbl{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);margin-bottom:6px}
  .pstat{display:block}
 }
 
@@ -424,6 +424,7 @@ td button.lnk.nm{display:block}
 .rrow .rmain h3{margin:0 0 4px}
 @container (max-width:760px){
   .rhead{display:none!important}
+ .rrow .rcell .lbl{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8c86a0);margin-bottom:0}
  .rrow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px;align-items:start}
  .rrow .rmain{grid-column:1/-1}
  .rrow .rcell{flex-direction:column;align-items:flex-start;gap:6px}
