@@ -25,7 +25,7 @@ button.tile.link{display:block;width:100%;text-align:left;font:inherit;color:inh
 button.tile.link:hover{border-color:var(--accent);background:#17141f;transform:translateY(-1px)}
 button.tile.link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seg,#who,#signup,.sidebar .help .proto{display:none!important}.err{color:#b42318;font-size:13px}
-</style>
+#side button{position:relative}#side .udot{width:9px;height:9px;border-radius:50%;background:#ff4d6d;margin-left:auto;flex:none}</style>
 </head>
 <body>
 <style>
@@ -553,7 +553,7 @@ td .unit,.rbud .unit,.pprice .unit,.tile .unit{display:block;margin:2px 0 0}
 #au-q{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:400 14px var(--sans);width:100%;max-width:320px}
 #au-q:focus{outline:2px solid var(--accent);outline-offset:1px}
 .web-ext{display:flex;gap:12px;flex-wrap:wrap}.web-chip{padding:12px 16px;min-width:150px}.web-chip b{font:700 20px var(--disp)}
-</style>
+#side button{position:relative}#side .udot{width:9px;height:9px;border-radius:50%;background:#ff4d6d;margin-left:auto;flex:none}</style>
 
 <div id="landing" hidden></div>
 <div class="app">
@@ -664,7 +664,7 @@ function avatar(u,sz){var i=u.name.split(' ').map(function(w){return w[0]}).slic
 var STAGES=['Pending review','Open','In review','Awarded','Closed'];
 var today=function(){return new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 function nid(){return uuid().replace(/-/g,'').slice(0,10)}
-function notify(to,text){S.notes.unshift({to:to,text:text,t:today(),read:false});}
+function notify(to,text,m){var n={to:to,text:text,t:today(),read:false};if(m){n.kind=m.kind;n.rfpId=m.rfpId;if(m.providerId)n.providerId=m.providerId}S.notes.unshift(n);}
 function toast(t){var e=$('#toast');e.innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(function(){e.innerHTML=''},2600)}
 function actor(){if(S.role==='admin')return {name:'You (admin)'};return S.users.find(function(u){return ME&&u.id===ME.id})||{name:ME?ME.name:'You'}}
 function needsReview(cid){var c=co(cid);return !!(S.requireApproval||(c&&c.review))}
@@ -691,6 +691,12 @@ function shell(){
     :[['over','Dashboard'],['approvals','Approvals'+(pend?'<span class="cnt">'+pend+'</span>':'')],['companies','Companies'],['users','Users'],['allrfps','RFPs'],['aprops','Proposals'],['audit','Audit log'],['settings','Settings']];
   var cur=S.rfpId?(S.role==='client'?'rfps':'browse'):S.tab==='addco'||S.tab==='coedit'?'companies':S.tab==='addprop'?'aprops':S.tab;
   $('#side').innerHTML=tabs.map(function(t){return '<button data-act="tab" data-v="'+t[0]+'"'+(cur===t[0]?' aria-current="true"':'')+'>'+ICONS[TABICON[t[0]]]+'<span>'+t[1]+'</span></button>'}).join('');
+  var _me=S.role==='admin'?'admin':S.companyId,_dot={};
+  S.notes.forEach(function(n){if(n.to===_me&&!n.read&&n.kind){_dot[n.kind]=(_dot[n.kind]||0)+1}});
+  var _tk=cur==='msgs'?'msg':cur==='props'?'prop':null;
+  S.notes.forEach(function(n){if(n.to===_me&&!n.read&&n.kind&&(n.kind===_tk||(S.rfpId&&n.rfpId===S.rfpId)))n.read=true});
+  var _dm={msgs:'msg',props:'prop'};
+  $('#side').innerHTML=tabs.map(function(t){var k=_dm[t[0]],c=k&&cur!==t[0]&&_dot[k];return '<button data-act="tab" data-v="'+t[0]+'"'+(cur===t[0]?' aria-current="true"':'')+'>'+ICONS[TABICON[t[0]]]+'<span>'+t[1]+'</span>'+(c?'<i class="udot" title="'+c+' new"></i>':'')+'</button>'}).join('');
   var d='';
   if(S.bell){var mine=S.notes.filter(function(n){return n.to===(S.role==='admin'?'admin':S.companyId)});
     d='<div class="drawer"><div class="muted" style="padding:6px 10px;font-size:12px">Each item also goes out by email in the real product.</div>'+(mine.length?mine.map(function(n){return '<div class="n '+(n.read?'':'u')+'">'+esc(n.text)+'<div class="muted mono" style="font-size:11px">'+n.t+'</div></div>'}).join(''):'<div class="n">Nothing yet.</div>')+'</div>'}
@@ -1223,7 +1229,7 @@ document.addEventListener('submit',function(e){
     var rid=to[0],pid=to[1],r=S.rfps.find(function(x){return x.id===rid}),side=S.role;
     S.messages.push({rfpId:rid,providerId:pid,from:side,name:actor().name,text:txt,t:today()});
     log('Sent message','Message',rid,r.title,[],'To '+(side==='client'?co(pid).name:co(r.companyId).name)+' (content not logged)');
-    notify(side==='client'?pid:r.companyId,'New message on "'+r.title+'" from '+co(S.companyId).name+'.');
+    notify(side==='client'?pid:r.companyId,'New message on "'+r.title+'" from '+co(S.companyId).name+'.',{kind:'msg',rfpId:rid,providerId:pid});
     S.newMsg=false;S.msgPre='';S.rfpId=rid;S.thread=pid;toast('Message sent');render()}
   else if(f.id==='signupForm'){
     var st=$('#su-type').value,sn=$('#su-name').value.trim(),ssv=$('#su-serv').value.split(',').map(function(x){return x.trim()}).filter(Boolean),em=$('#su-email').value.trim();
@@ -1254,7 +1260,7 @@ document.addEventListener('submit',function(e){
     var r=S.rfps.find(function(x){return x.id===rid});
     S.proposals.push({id:'pr'+(nid()),rfpId:rid,providerId:pid,by:'Added by admin',price:+$('#ap-price').value,pt:$('#ap-pt').value,weeks:+$('#ap-weeks').value,summary:$('#ap-sum').value||'Added by the platform admin.',files:fnames($('#ap-file')),status:'Submitted'});
     log('Added proposal (admin)','Proposal',rid,co(pid).name+' on '+r.title,[],money(+$('#ap-price').value)+' '+unitOf($('#ap-pt').value)+' over '+$('#ap-weeks').value+' weeks');
-    notify(pid,'The platform admin added a proposal for you on "'+r.title+'".');notify(r.companyId,co(pid).name+' has a new proposal on "'+r.title+'".');
+    notify(pid,'The platform admin added a proposal for you on "'+r.title+'".');notify(r.companyId,co(pid).name+' has a new proposal on "'+r.title+'".',{kind:'prop',rfpId:r.id,providerId:pid});
     S.tab='aprops';toast('Proposal added');render()}
   else if(f.id==='editRfpForm'){
     var r=S.rfps.find(function(x){return x.id===S.editRfp}),kept=keptFiles(f,r.files),added=fnames($('#e-file')),nf=kept.concat(added);
@@ -1273,16 +1279,16 @@ document.addEventListener('submit',function(e){
     var ch=diffs(before,after);if(!ch.length){toast('No changes to save');return}
     p.price=after.price;p.pt=after.pt;p.weeks=after.weeks;p.summary=after.summary;p.files=nf;p.edited=today();
     log('Edited proposal','Proposal',r.id,co(S.companyId).name+' on '+r.title,ch);
-    notify(r.companyId,co(S.companyId).name+' updated their proposal on "'+r.title+'".');
+    notify(r.companyId,co(S.companyId).name+' updated their proposal on "'+r.title+'".',{kind:'prop',rfpId:r.id,providerId:S.companyId});
     S.editProp=false;toast('Proposal updated');render()}
   else if(f.id==='propForm'){
     var r=S.rfps.find(function(x){return x.id===S.rfpId});
     S.proposals.push({id:'pr'+(nid()),rfpId:r.id,providerId:S.companyId,by:actor().name,price:+$('#p-price').value,pt:$('#p-pt').value,weeks:+$('#p-weeks').value,summary:$('#p-sum').value||'See attached.',files:fnames($('#p-file')),status:'Submitted'});
-    log('Submitted proposal','Proposal',r.id,co(S.companyId).name+' on '+r.title,[],money(+$('#p-price').value)+' '+unitOf($('#p-pt').value)+' over '+$('#p-weeks').value+' weeks');notify(r.companyId,co(S.companyId).name+' submitted a proposal on "'+r.title+'".');toast('Proposal sent');render()}
+    log('Submitted proposal','Proposal',r.id,co(S.companyId).name+' on '+r.title,[],money(+$('#p-price').value)+' '+unitOf($('#p-pt').value)+' over '+$('#p-weeks').value+' weeks');notify(r.companyId,co(S.companyId).name+' submitted a proposal on "'+r.title+'".',{kind:'prop',rfpId:r.id,providerId:S.companyId});toast('Proposal sent');render()}
   else if(f.id==='chatForm'){
     var txt=$('#chatText').value.trim();if(!txt)return;var side=f.dataset.side,rid=f.dataset.r,pid=f.dataset.p,r=S.rfps.find(function(x){return x.id===rid});if(side==='provider'&&!S.messages.some(function(m){return m.rfpId===rid&&m.providerId===pid&&m.from==='client'})){toast('Wait for the requester to message you first');return}
     S.messages.push({rfpId:rid,providerId:pid,from:side,name:actor().name,text:txt,t:today()});log('Sent message','Message',rid,r.title,[],'To '+(side==='client'?co(pid).name:co(r.companyId).name)+' (content not logged)');
-    notify(side==='client'?pid:r.companyId,'New message on "'+r.title+'" from '+co(S.companyId).name+'.');render();var i=$('#chatText');if(i)i.focus()}
+    notify(side==='client'?pid:r.companyId,'New message on "'+r.title+'" from '+co(S.companyId).name+'.',{kind:'msg',rfpId:rid,providerId:pid});render();var i=$('#chatText');if(i)i.focus()}
   else if(f.id==='declineForm'){var dpp=S.proposals.find(function(x){return x.id===f.dataset.p}),dr=S.rfps.find(function(x){return x.id===dpp.rfpId}),why=$('#dc-text').value.trim();
     log('Declined proposal','Proposal',dpp.rfpId,co(dpp.providerId).name+' on '+dr.title,[{f:'Status',from:dpp.status,to:'Declined'}].concat(why?[{f:'Reason',from:'none',to:why}]:[]));
     dpp.status='Declined';dpp.reason=why;S.decline=null;notify(dpp.providerId,'Your proposal on "'+dr.title+'" was declined'+(why?': '+why:'.'));toast('Proposal declined');render()}
