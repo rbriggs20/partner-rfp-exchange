@@ -686,9 +686,9 @@ function shell(){
   var bc=S.role==='admin'?null:co(S.companyId);$('#brandLogo').innerHTML=bc?logo(bc,'brandlogo'):'<span class="logo brandlogo adminlogo">R</span>';
   var u=unread();$('#bell').innerHTML='Notifications'+(u?'<b>'+u+'</b>':'');
   var pend=S.companies.filter(function(c){return c.status==='pending'}).length+S.rfps.filter(function(r){return r.status==='Pending review'}).length;
-  var tabs=S.role==='client'?[['dash','Dashboard'],['rfps','RFPs'],['props','Proposals'],['provs','Providers'],['msgs','Messages'],['short','Shortlist'],['analytics','Analytics'],['profile','Company profile'],['team','Settings']]
-    :S.role==='provider'?[['dash','Dashboard'],['browse','RFPs'],['props','Proposals'],['msgs','Messages'],['profile','Company profile'],['team','Settings']]
-    :[['over','Dashboard'],['approvals','Approvals'+(pend?'<span class="cnt">'+pend+'</span>':'')],['companies','Companies'],['users','Users'],['allrfps','RFPs'],['aprops','Proposals'],['audit','Audit log'],['settings','Settings']];
+  var tabs=S.role==='client'?[['dash','Dashboard'],['rfps','RFPs'],['props','Proposals'],['provs','Providers'],['msgs','Messages'],['reviews','Reviews'],['short','Shortlist'],['analytics','Analytics'],['profile','Company profile'],['team','Settings']]
+    :S.role==='provider'?[['dash','Dashboard'],['browse','RFPs'],['props','Proposals'],['msgs','Messages'],['reviews','Reviews'],['profile','Company profile'],['team','Settings']]
+    :[['over','Dashboard'],['approvals','Approvals'+(pend?'<span class="cnt">'+pend+'</span>':'')],['companies','Companies'],['users','Users'],['allrfps','RFPs'],['aprops','Proposals'],['reviews','Reviews'],['audit','Audit log'],['settings','Settings']];
   var cur=S.rfpId?(S.role==='client'?'rfps':'browse'):S.tab==='addco'||S.tab==='coedit'?'companies':S.tab==='addprop'?'aprops':S.tab;
   $('#side').innerHTML=tabs.map(function(t){return '<button data-act="tab" data-v="'+t[0]+'"'+(cur===t[0]?' aria-current="true"':'')+'>'+ICONS[TABICON[t[0]]]+'<span>'+t[1]+'</span></button>'}).join('');
   var _me=S.role==='admin'?'admin':S.companyId,_dot={};
@@ -706,7 +706,8 @@ function shell(){
   $('#drawer').innerHTML=d;
 }
 function render(){shell();landingRender();var m=$('#main');
-  if(S.role==='client')m.innerHTML=S.editRfp?editRfpView():S.rfpId?clientRfp():S.tab==='new'?newRfp():S.tab==='team'?team():S.tab==='props'?clientProps():S.tab==='provs'?directory():S.tab==='msgs'?inbox():S.tab==='short'?shortlist():S.tab==='analytics'?analytics():S.tab==='rfps'?clientList():clientDash();
+  if(S.tab==='reviews'&&!S.rfpId&&!S.editRfp&&!S.adminRfp)m.innerHTML=reviewsPage();
+  else if(S.role==='client')m.innerHTML=S.editRfp?editRfpView():S.rfpId?clientRfp():S.tab==='new'?newRfp():S.tab==='team'?team():S.tab==='props'?clientProps():S.tab==='provs'?directory():S.tab==='msgs'?inbox():S.tab==='short'?shortlist():S.tab==='analytics'?analytics():S.tab==='rfps'?clientList():clientDash();
   else if(S.role==='provider')m.innerHTML=S.rfpId?provRfp():S.tab==='props'?provProps():S.tab==='team'?team():S.tab==='msgs'?inbox():S.tab==='browse'?browse():provDash();
   else if(S.adminRfp)m.innerHTML=adminRfp();
   else m.innerHTML=S.tab==='approvals'?approvals():S.tab==='companies'?companiesView():S.tab==='users'?adminUsers():S.tab==='allrfps'?allRfps():S.tab==='settings'?settings():S.tab==='audit'?auditView():S.tab==='aprops'?adminProps():S.tab==='addco'?addCompany():S.tab==='addprop'?addProp():overview();
@@ -716,7 +717,7 @@ function render(){shell();landingRender();var m=$('#main');
 /* ---------- requester ---------- */
 var IC=function(p){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
 var ICONS={building:IC('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>'),grid:IC('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),file:IC('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),send:IC('<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>'),users:IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.2 2.3 3.5 5.2"/>'),chat:IC('<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.3A8 8 0 1 1 21 12z"/>'),heart:IC('<path d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.6 3.6 4.5 6.8 4.5c2 0 3.6 1.1 5.2 3 1.6-1.9 3.2-3 5.2-3 3.2 0 5.1 3.1 4 6.2C19.5 15.4 12 20 12 20z"/>'),bars:IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),gear:IC('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),check:IC('<path d="M20 6 9 17l-5-5"/>'),clock:IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')};
-var TABICON={profile:'building',dash:'grid',over:'grid',rfps:'file',browse:'file',allrfps:'file',props:'send',provs:'users',companies:'users',users:'building',msgs:'chat',short:'heart',analytics:'bars',team:'gear',settings:'gear',approvals:'check',audit:'clock',aprops:'send'};
+var TABICON={reviews:'heart',profile:'building',dash:'grid',over:'grid',rfps:'file',browse:'file',allrfps:'file',props:'send',provs:'users',companies:'users',users:'building',msgs:'chat',short:'heart',analytics:'bars',team:'gear',settings:'gear',approvals:'check',audit:'clock',aprops:'send'};
 
 /* ---------- audit log (admin-only, append-only) ---------- */
 function actorInfo(){return S.role==='admin'?{who:'Platform admin',co:'Rillet',role:'admin'}:{who:actor().name,co:co(S.companyId).name,role:S.role}}
@@ -912,6 +913,20 @@ function kw(t){return String(t||'').toLowerCase().replace(/[^a-z0-9& ]+/g,' ').s
 function clamp(x){return Math.max(0,Math.min(1,x))}
 function revsOf(pid){return S.reviews.filter(function(r){return r.providerId===pid})}
 function refreshPP(){S.companies.forEach(function(c){if(c.type!=='provider')return;var rs=revsOf(c.id),q=PP[c.id]||(PP[c.id]={resp:48});q.n=rs.length;q.rating=rs.length?Math.round(rs.reduce(function(a,r){return a+r.rating},0)/rs.length*10)/10:0})}
+function reviewsPage(){
+  var provs=S.companies.filter(function(c){return c.type==='provider'&&c.status==='approved'}),fp=S.revFilter||'',
+  list=S.reviews.filter(function(r){return !fp||r.providerId===fp}).slice().reverse(),
+  avg=list.length?(list.reduce(function(a,r){return a+r.rating},0)/list.length):0;
+  var h='<div class="pagehead"><div><h1>Reviews</h1><p>What requesters say about service providers on the platform</p></div></div>';
+  if(S.role==='client'){h+='<form class="card stack f" id="revPageForm"><h3>Write a review</h3><div class="muted">Share your experience with a provider. Reviews are public to everyone on the platform and feed the provider\'s match score.</div>'
+   +'<div class="grid2"><div><label for="rp-prov">Provider</label><select id="rp-prov" required><option value="">Choose a provider</option>'+provs.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('')+'</select></div>'
+   +'<div><label for="rp-rating">Rating</label><select id="rp-rating"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select></div></div>'
+   +'<div><label for="rp-text">Your review</label><textarea id="rp-text" rows="4" required placeholder="What was it like to work with them?"></textarea></div><div><button class="btn primary" type="submit">Post review</button></div></form>'}
+  h+='<div class="row" style="margin:16px 0;gap:12px;flex-wrap:wrap;align-items:center"><label for="rp-filter" class="muted" style="margin:0">Filter</label><select id="rp-filter" data-revfilter="1"><option value="">All providers</option>'+provs.map(function(c){return '<option value="'+c.id+'"'+(fp===c.id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select>'
+   +(list.length?'<span class="muted">'+list.length+' review'+(list.length===1?'':'s')+' · '+avg.toFixed(1)+' average</span>':'')+'</div>';
+  h+=list.length?'<div class="stack">'+list.map(function(r){var pc=co(r.providerId);return '<div class="card stack"><div class="row" style="justify-content:space-between;gap:12px"><div><b>'+esc(pc.name||'Provider')+'</b> '+stars(r.rating)+'</div><div class="muted mono" style="font-size:12px">'+esc(r.date||'')+'</div></div><div class="prose">'+esc(r.text)+'</div><div class="muted" style="font-size:13px">'+esc(r.by||'')+(r.company?' · '+esc(r.company):'')+(S.role==='admin'?' <button class="lnk" data-act="askdelrev" data-v="'+r.id+'">Remove</button>':'')+'</div></div>'}).join('')+'</div>'
+   :'<div class="card muted">No reviews yet.</div>';
+  return h}
 function stars(n){var r=Math.round(n);return '<span class="stars" aria-label="'+n+' out of 5">'+'\u2605'.repeat(r)+'\u2606'.repeat(5-r)+'</span>'}
 var WLBL={svc:'Service fit',desc:'Description relevance',rev:'Reviews and track record',resp:'Responsiveness',budget:'Budget fit',client:'Client fit',web:'Website and outside reviews'};
 function matchScore(pid,r,reqId){
@@ -1074,7 +1089,8 @@ function doConfirm(){
     if(S.companyId===c.v){var f=S.companies.find(function(x){return x.type===S.role&&x.status==='approved'});if(f)S.companyId=f.id}
     toast(co0.name+' removed')}
   else if(c.act==='deluser'){var du=S.users.find(function(x){return x.id===c.v});if(du){log('Removed user','User',null,du.name+' ('+co(du.companyId).name+')',[],du.email+', '+du.role);notify(du.companyId,du.name+' was removed from your team by the platform admin.');S.users=S.users.filter(function(x){return x.id!==c.v});toast(du.name+' removed')}}
-  else if(c.act==='delprop'){var p=S.proposals.find(function(x){return x.id===c.v}),r=S.rfps.find(function(x){return x.id===p.rfpId});
+  else if(c.act==='delrev'){var rv=S.reviews.find(function(x){return x.id===c.v});if(rv){log('Removed review','Review',rv.id,co(rv.providerId).name,[],rv.by||'');S.reviews=S.reviews.filter(function(x){return x.id!==c.v});refreshPP();toast('Review removed')}}
+   else if(c.act==='delprop'){var p=S.proposals.find(function(x){return x.id===c.v}),r=S.rfps.find(function(x){return x.id===p.rfpId});
     log('Removed proposal','Proposal',r.id,co(p.providerId).name+' on '+r.title,[{f:'Price',from:prT(p),to:'removed'}]);
     notify(p.providerId,'Your proposal on "'+r.title+'" was removed by the platform admin.');S.proposals=S.proposals.filter(function(x){return x.id!==c.v});toast('Proposal removed')}
   else if(c.act==='delrfp'){var r=S.rfps.find(function(x){return x.id===c.v}),ps=S.proposals.filter(function(p){return p.rfpId===r.id});
@@ -1155,6 +1171,7 @@ document.addEventListener('click',function(e){
   else if(a==='tab'){S.tab=v;S.rfpId=null;S.thread=null}
   else if(a==='bell'){S.bell=!S.bell;if(!S.bell)S.notes.forEach(function(n){if(n.to===(S.role==='admin'?'admin':S.companyId))n.read=true});else{e.stopPropagation()}}
   else if(a==='aback'||a==='canceledit'){}
+  else if(a==='askdelrev'){S.confirm={act:'delrev',v:v,title:'Remove this review?',body:'It will disappear from the provider\'s profile and match score. The audit log keeps a record.',label:'Remove review'}}
   else if(a==='askdeluser'||a==='askdelco'||a==='askdelprop'||a==='askdelrfp'){ask(a.slice(3),v)}
   else if(a==='confirmno'){S.confirm=null}
   else if(a==='newmsg'){S.newMsg=true;S.msgPre=''}
@@ -1198,6 +1215,7 @@ document.addEventListener('click',function(e){
   render()});
 
 document.addEventListener('change',function(e){
+  if(e.target.id==='rp-filter'){S.revFilter=e.target.value;render();return}
   if(e.target.id==='pf-logo'){var fl=e.target.files&&e.target.files[0];if(!fl)return;
     if(fl.size>1048576){toast('That file is over 1 MB');e.target.value='';return}
     var rd=new FileReader();rd.onload=function(){S.logoDraft=rd.result;var c=co(S.role==='admin'?S.editCo:S.companyId);$('#logoPrev').innerHTML=logo(c,'big',S.logoDraft)};rd.readAsDataURL(fl);return}
@@ -1292,6 +1310,9 @@ document.addEventListener('submit',function(e){
   else if(f.id==='declineForm'){var dpp=S.proposals.find(function(x){return x.id===f.dataset.p}),dr=S.rfps.find(function(x){return x.id===dpp.rfpId}),why=$('#dc-text').value.trim();
     log('Declined proposal','Proposal',dpp.rfpId,co(dpp.providerId).name+' on '+dr.title,[{f:'Status',from:dpp.status,to:'Declined'}].concat(why?[{f:'Reason',from:'none',to:why}]:[]));
     dpp.status='Declined';dpp.reason=why;S.decline=null;notify(dpp.providerId,'Your proposal on "'+dr.title+'" was declined'+(why?': '+why:'.'));toast('Proposal declined');render()}
+  else if(f.id==='revPageForm'){var pv=$('#rp-prov').value,rtx=$('#rp-text').value.trim();if(!pv||!rtx)return;var dn=new Date().toLocaleString('en-US',{month:'short',year:'numeric'});
+     S.reviews.push({id:nid(),providerId:pv,rfpId:null,rating:+$('#rp-rating').value,text:rtx,by:actor().name,company:co(S.companyId).name,date:dn});refreshPP();
+     log('Left review','Review',pv,co(pv).name,[],$('#rp-rating').value+' of 5 stars');notify(pv,co(S.companyId).name+' left you a '+$('#rp-rating').value+'-star review.');toast('Review posted');render()}
   else if(f.id==='reviewForm'){var rpid=f.dataset.p,rrid=f.dataset.r,rr=S.rfps.find(function(x){return x.id===rrid}),rt=+$('#rv-rating').value,tx=$('#rv-text').value.trim();if(!tx)return;
     S.reviews.push({id:'rv'+nid(),providerId:rpid,rfpId:rrid,rating:rt,text:tx,by:actor().name,company:co(S.companyId).name,date:new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'})});refreshPP();
     log('Left review','Review',rrid,co(rpid).name+' on '+rr.title,[],rt+' of 5 stars');notify(rpid,co(S.companyId).name+' left you a '+rt+'-star review.');toast('Review posted');render()}
