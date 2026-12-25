@@ -1114,9 +1114,10 @@ function doConfirm(){
 function adminUsers(){
   var cs=S.companies.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
   var q=(S.userQ||'').toLowerCase(),list=S.users.filter(function(u){return !q||(u.name+' '+u.email+' '+co(u.companyId).name).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return co(a.companyId).name.localeCompare(co(b.companyId).name)||a.name.localeCompare(b.name)});
-  return '<div class="pagehead"><div><h1>Users</h1><p>Everyone with access, across all companies</p></div></div>'+
+  return '<div class="pagehead"><div><h1>Users</h1><p>Everyone with access, across all companies</p></div></div>'+adminsCard()+
   '<form class="card stack f" id="adminUserForm"><h3 style="font:600 16px var(--sans)">Add a user</h3><div class="grid4"><div><label for="au-name">Name</label><input type="text" id="au-name" required></div><div><label for="au-email">Email</label><input type="email" id="au-email" required></div><div><label for="au-co">Company</label><select id="au-co">'+cs.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+' ('+(c.type==='client'?'requester':'provider')+')</option>'}).join('')+'</select></div><div><label for="au-role">Role</label><select id="au-role"><option>Member</option><option>Owner</option></select></div></div><div class="row"><button class="btn pri" type="submit">Add user</button></div></form>'+
   '<div class="card tablewrap" style="margin-top:16px"><div class="row" style="padding:12px 16px"><input type="text" id="au-q" placeholder="Search users or companies" value="'+esc(S.userQ||'')+'" style="max-width:320px"><span class="muted">'+list.length+' user'+(list.length===1?'':'s')+'</span></div><table><thead><tr><th>Name</th><th>Email</th><th>Company</th><th>Role</th><th></th></tr></thead><tbody>'+(list.length?list.map(function(u){var c=co(u.companyId);return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.email)+'</td><td><button class="lnk nm" data-act="viewco" data-v="'+c.id+'">'+esc(c.name)+'</button> <span class="muted">'+(c.type==='client'?'Requester':'Provider')+'</span></td><td>'+pill(u.role==='Owner'?'Owner':'Member')+'</td><td><button class="btn sm bad" data-act="askdeluser" data-v="'+u.id+'">Remove</button></td></tr>'}).join(''):'<tr><td colspan="5" class="muted">No users match.</td></tr>')+'</tbody></table></div>'}
+function adminsCard(){var me=typeof ME!=='undefined'&&ME?ME.id:'';return '<form class="card stack f" id="adminAdminForm"><h3 style="font:600 16px var(--sans)">Administrators</h3><div class="muted">Admins can approve companies, manage users and see everything. Add an email: if they already have an account they become an admin now, otherwise they become one when they sign up with that email.</div>'+(S.admins||[]).map(function(a){return '<div class="row sb"><div><b>'+esc(a.name)+'</b> <span class="muted">'+esc(a.email)+'</span></div>'+(a.id===me?'<span class="pill">You</span>':'<button type="button" class="btn sm bad" data-act="rmadmin" data-v="'+a.id+'">Remove admin</button>')+'</div>'}).join('')+(S.adminInv||[]).map(function(e){return '<div class="row sb"><div><b>'+esc(e)+'</b> <span class="pill warn">Waiting for sign-up</span></div><button type="button" class="btn sm bad" data-act="rmadmin" data-v="'+esc(e)+'">Cancel</button></div>'}).join('')+'<div class="row" style="gap:10px"><input type="email" id="adm-email" placeholder="new.admin@rillet.com" required style="max-width:320px"><button class="btn pri" type="submit">Add admin</button></div></form>'}
 function addCompany(){
   return '<button class="back" data-act="tab" data-v="companies">&larr; Companies</button><div class="pagehead"><div><h1>Add company</h1><p>Create a requester or provider account yourself</p></div></div>'+
   '<form class="card stack f" id="addCoForm"><div class="grid2"><div><label for="ac-type">Type</label><select id="ac-type"><option value="client">Requester</option><option value="provider">Provider</option></select></div><div><label for="ac-name">Company name</label><input type="text" id="ac-name" required></div></div>'+
@@ -1225,6 +1226,7 @@ document.addEventListener('click',function(e){
   else if(a==='closesignup'){S.land='home';S.signupDone=null}
   else if(a==='landing'){S.land='home'}
   else if(a==='swrole'){if(ME&&ME.isAdmin){var tc=v==='admin'?null:co(v);if(!tc||tc.adminOwned){S.role=tc?tc.type:'admin';S.companyId=tc?tc.id:null;S.tab=tc?'dash':'over';S.rfpId=null;S.thread=null;S.viewCo=null;S.adminRfp=null;S.editRfp=null;S.editCo=null}}}
+  else if(a==='rmadmin'){if(confirm('Remove this administrator? Their login will be deleted.'))SB.rpc('revoke_admin',{p_key:v}).then(function(r){if(r.error){toast(errMsg(r.error));return}log('Removed admin','User',null,v,[]);toast('Admin removed');RAW='';loadAll().then(function(){render()})});return}
   else if(a==='logout'){doLogout();return}
   else if(a==='login'){S.land='login';S.loginErr=null}
   else if(a==='scroll'){var el2=document.getElementById(v);if(el2)el2.scrollIntoView({behavior:'smooth'})}
@@ -1287,6 +1289,7 @@ document.addEventListener('submit',function(e){
     SB.auth.signInWithPassword({email:le,password:$('#li-pw').value}).then(function(r){
       if(r.error){S.loginErr=/confirm/i.test(r.error.message)?'Please verify your email first. Check your inbox for our message.':'Email or password is incorrect.';render()}
       else enter()})}
+  else if(f.id==='adminAdminForm'){var em=$('#adm-email').value.trim();SB.rpc('add_admin',{p_email:em}).then(function(r){if(r.error){toast(errMsg(r.error));return}log('Added admin','User',null,em,[],r.data==='promoted'?'Promoted existing user':'Invited to sign up');toast(r.data==='promoted'?em+' is now an admin':em+' will become an admin when they sign up');RAW='';loadAll().then(function(){render()})})}
   else if(f.id==='adminUserForm'){
     var uc=co($('#au-co').value),un=$('#au-name').value.trim();
     S.users.push({id:'u'+(nid()),companyId:uc.id,name:un,email:$('#au-email').value,role:$('#au-role').value});
@@ -1416,7 +1419,7 @@ function snapshot(){
   SNAP.settings=settingsRows()}
 
 async function loadAll(){
-  var T=[['companies','created_at',true],['profiles','created_at',true],['invites','created_at',true],['rfps','created_at',false],['proposals','created_at',true],['messages','created_at',true],['reviews','created_at',true],['notes','created_at',false],['audit','created_at',false],['settings',null,true]];
+  var T=[['companies','created_at',true],['profiles','created_at',true],['invites','created_at',true],['rfps','created_at',false],['proposals','created_at',true],['messages','created_at',true],['reviews','created_at',true],['notes','created_at',false],['audit','created_at',false],['settings',null,true],['admin_emails',null,true]];
   var res=await Promise.all(T.map(function(x){var q=SB.from(x[0]).select('*');if(x[1])q=q.order(x[1],{ascending:x[2]});if(x[0]==='audit')q=q.limit(500);return q}));
   for(var i=0;i<res.length;i++)if(res[i].error)throw new Error(T[i][0]+': '+res[i].error.message);
   var raw=JSON.stringify(res.map(function(r){return r.data}));
@@ -1425,7 +1428,7 @@ async function loadAll(){
   PROFILE={};PP={};
   S.companies=D.companies.map(COLL[0].load);
   S.users=D.profiles.filter(function(p){return !p.is_admin}).map(COLL[2].load).concat(D.invites.map(COLL[1].load));
-  S.rfps=D.rfps.map(COLL[3].load);S.proposals=D.proposals.map(COLL[4].load);S.messages=D.messages.map(COLL[5].load);
+  S.admins=D.profiles.filter(function(p){return p.is_admin}).map(function(p){return {id:p.id,name:p.name,email:p.email}});S.adminInv=(D.admin_emails||[]).map(function(x){return x.email});S.rfps=D.rfps.map(COLL[3].load);S.proposals=D.proposals.map(COLL[4].load);S.messages=D.messages.map(COLL[5].load);
   S.reviews=D.reviews.map(COLL[6].load);S.notes=D.notes.map(COLL[7].load);S.audit=D.audit.map(COLL[8].load);
   D.settings.forEach(function(s){if(s.key==='requireApproval')S.requireApproval=s.value===true||s.value==='true';if(s.key==='weights')S.weights=s.value});
   refreshPP();Object.keys(PP).forEach(function(k){if(PP[k].match==null)PP[k].match=85});
