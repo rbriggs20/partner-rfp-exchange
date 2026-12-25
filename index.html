@@ -976,9 +976,9 @@ function whyModal(){
   (others.length?'<div class="muted">Other open RFPs: '+others.map(function(o){return esc(o[0])+' '+o[1]+'%'}).join(' · ')+'</div>':'')+
   '<div class="muted">Scores are estimates from profiles, websites, outside reviews and past proposals. '+(S.role==='admin'?'':'')+'</div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="closewhy">Close</button></div></div></div>'}
 function webCard(id){var pf=PROFILE[id]||{},w=pf.web,site=pf.site&&pf.site!=='-'&&pf.site!=='Website'?pf.site:'';
-  return '<div class="card stack"><div class="row sb"><h3>Web presence</h3><span class="muted">'+(w?'Synced '+esc(w.synced)+' · sample data':'')+'</span></div>'+(site?'<div><span class="muted">Website</span> <b>'+esc(site)+'</b></div>':'<div class="muted">No website listed.</div>')+
+  return '<div class="card stack"><div class="row sb"><h3>Web presence</h3><span class="muted">'+(w?'Synced '+esc(w.synced)+(w.live?' from website':' · sample data'):'')+'</span></div>'+(site?'<div><span class="muted">Website</span> <b>'+esc(site)+'</b></div>':'<div class="muted">No website listed.</div>')+
   (w&&w.ext&&w.ext.length?'<div class="web-ext">'+w.ext.map(function(x){return '<div class="card web-chip"><b>'+x.rating.toFixed(1)+'</b> '+stars(x.rating)+'<div class="muted">'+esc(x.src)+' · '+x.n+' reviews</div></div>'}).join('')+'</div>':'<div class="muted">No outside reviews on file.</div>')+
-  '<div class="muted">The match score reads the provider\'s website and reviews on sites like Clutch, Google and G2. In this prototype that data is sample content. A live version would pull it from the web on a schedule.</div></div>'}
+  '<div class="muted">The match score reads the provider\'s website and reviews on sites like Clutch, Google and G2. The website text is read automatically when a provider saves their site and refreshed weekly. Outside review sites are not connected yet.</div></div>'}
 function reviewsCard(id){var rs=revsOf(id),q=PP[id]||{};return '<div class="card stack"><div class="row sb"><h3>Reviews ('+rs.length+')</h3>'+(rs.length?'<span class="row" style="gap:8px">'+stars(q.rating)+'<b>'+q.rating+'</b></span>':'')+'</div>'+(rs.length?rs.slice().reverse().map(function(r){return '<div class="review"><div class="row sb"><span>'+stars(r.rating)+'</span><span class="muted">'+esc(r.date)+'</span></div><div class="prose">'+esc(r.text)+'</div><div class="muted">'+esc(r.by)+', '+esc(r.company)+'</div></div>'}).join(''):'<div class="muted">No reviews yet. Requesters can review a provider after awarding them an RFP.</div>')+'</div>'}
 function weightsCard(){return '<form class="card stack f" id="weightsForm" style="margin-top:16px"><h3>Match score weights</h3><div class="muted">How much each signal counts toward the match percentage. Weights are scaled to add up to 100, so only the ratios matter.</div><div class="grid3">'+Object.keys(WLBL).map(function(k){return '<div><label for="w-'+k+'">'+WLBL[k]+'</label><input type="number" min="0" max="100" id="w-'+k+'" value="'+S.weights[k]+'"></div>'}).join('')+'</div><div class="row"><button class="btn pri" type="submit">Save weights</button><button type="button" class="btn" data-act="resetw">Reset to defaults</button></div></form>'}
 function unitOf(t){return t==='monthly'?'per month':'total'}
@@ -1473,7 +1473,15 @@ SB.auth.onAuthStateChange(function(ev,session){
   if(ev==='INITIAL_SESSION'&&!session){S.land='home';render()}});
 
 var _render=render;
-render=function(){if(!LOADED){landingRender();return}_render();schedSync()};
+var SCANNED={};
+function maybeScan(){try{if(!ME||!S.companyId||S.role==='admin')return;var c=co(S.companyId),pf=PROFILE[S.companyId];if(!c||c.type!=='provider'||!pf)return;
+ var site=String(pf.site||'').trim();if(!site||site==='-'||site==='Website')return;var w=pf.web;
+ var fresh=w&&w.live&&w.site===site&&(Date.now()-(w.ts||0))<6048e5;if(fresh)return;
+ var k=S.companyId+'|'+site;if(SCANNED[k])return;SCANNED[k]=1;
+ SB.functions.invoke('webscan',{body:{company_id:S.companyId}}).then(function(r){
+  if(r.data&&r.data.web){var wb=r.data.web;wb.site=site;PROFILE[S.companyId].web=wb;_render();schedSync()}
+ }).catch(function(){})}catch(e){}}
+render=function(){if(!LOADED){landingRender();return}_render();schedSync();maybeScan()};
 ['click','submit','change'].forEach(function(t){document.addEventListener(t,function(){schedSync()})});
 
 S.companies=[];S.users=[];S.rfps=[];S.proposals=[];S.messages=[];S.notes=[];S.reviews=[];S.audit=[];PROFILE={};PP={};S.land='home';
